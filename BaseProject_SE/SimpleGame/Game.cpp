@@ -116,22 +116,44 @@ void Game::KeyDown(unsigned char k) {
     else if(k=='e') Interact();
     else if(dialogOpen_ && k>='1' && k<='3') Talk(k-'1');
     else if(k=='k' && !dialogOpen_) Die();
-    else if(k==' ' && !dialogOpen_ && attackFlash_<=0) {
-        attackFlash_=.3;
-        auto e=Enemy(); const Key key={player_.cx,player_.cy};
-        if(key!=Key{0,0} && !defeated_.count(key) && std::hypot(DX(e,player_),DY(e,player_))<2.4) {
-            enemyHealth_-=1;
-            if(enemyHealth_<=0) { defeated_.insert(key); ++kills_; Raise(traits_.courage); message_="The shade falls. Your defiance will be remembered."; Save(); }
-        }
+    else if(k==' ' && !dialogOpen_ && !journal_ && attackFlash_<=0 && hurtAnim_<=0 && interactAnim_<=0) {
+        attackFlash_=.42; attackPending_=true;
+        const auto e=Enemy();
+        if(std::hypot(DX(e,player_),DY(e,player_))<2.4) FaceToward(e);
+    }
+}
+void Game::FaceToward(const Position& target) {
+    double x=DX(target,player_),y=DY(target,player_);
+    double sx=(x-y)*32,sy=(x+y)*16,len=std::hypot(sx,sy);
+    if(len>.001) {
+        facingX_=float(sx/len); facingY_=float(sy/len);
+        // Isometric vertical motion can leave a tiny +/- horizontal rounding error.
+        // Only deliberate horizontal direction changes may mirror the whole pose.
+        if(facingX_>.15f) facingSide_=1;
+        else if(facingX_<-.15f) facingSide_=-1;
+    }
+}
+void Game::Strike() {
+    const auto e=Enemy(); const Key key={player_.cx,player_.cy};
+    if(key!=Key{0,0} && !defeated_.count(key) && std::hypot(DX(e,player_),DY(e,player_))<2.4) {
+        enemyHealth_-=1; enemyHurtAnim_=.3;
+        enemyAttackAnim_=0; enemyAttackPending_=false; damageClock_=0;
+        if(enemyHealth_<=0) { defeated_.insert(key); ++kills_; Raise(traits_.courage); message_="The shade falls. Your defiance will be remembered."; Save(); }
     }
 }
 void Game::Update(double dt) {
-    time_+=dt; autosave_+=dt; attackFlash_=std::max(0.0,attackFlash_-dt);
+        time_+=dt; autosave_+=dt;
+    interactAnim_=std::max(0.0,interactAnim_-dt);
+    hurtAnim_=std::max(0.0,hurtAnim_-dt);
+    enemyHurtAnim_=std::max(0.0,enemyHurtAnim_-dt);
+    const Position before=player_;
     if(!dialogOpen_ && !journal_) {
+                attackFlash_=std::max(0.0,attackFlash_-dt);
+        if(attackPending_ && attackFlash_<=.28) { attackPending_=false; Strike(); }
         // Inverse isometric axes: W moves up the screen, D moves right.
         double sx=double(keys_['d'])-double(keys_['a']), sy=double(keys_['s'])-double(keys_['w']);
         double vx=(sx+sy)*.70710678,vy=(sy-sx)*.70710678, len=std::hypot(vx,vy);
-        if(len>0) {
+        if(len>0 && attackFlash_<=0 && hurtAnim_<=.15 && interactAnim_<=0) {
             vx/=len; vy/=len;
             Position p=player_; p.x+=vx*dt*3.3; Normalize(p);
             if(std::abs(p.cx)<1000000000000LL && Tile(p)==0) player_=p;
@@ -140,24 +162,50 @@ void Game::Update(double dt) {
             Stream();
         }
         Key key={player_.cx,player_.cy};
-        if(key!=enemyKey_) { enemyKey_=key; enemyHealth_=3; damageClock_=0; }
+        if(key!=enemyKey_) { enemyKey_=key; enemyHealth_=3; damageClock_=0; enemyHurtAnim_=0; enemyAttackAnim_=0; enemyAttackPending_=false; }
         auto e=Enemy();
-        if(key!=Key{0,0} && !defeated_.count(key) && std::hypot(DX(e,player_),DY(e,player_))<1.7) {
+        const bool alive=key!=Key{0,0} && !defeated_.count(key);
+        const bool inRange=std::hypot(DX(e,player_),DY(e,player_))<1.7;
+        if(alive && enemyAttackAnim_>0) {
+            enemyAttackAnim_=std::max(0.0,enemyAttackAnim_-dt);
+            // A single hit at the end of anticipation; leaving reach makes it miss.
+            if(enemyAttackPending_ && enemyAttackAnim_<=.50) {
+                enemyAttackPending_=false;
+                if(inRange) {
+                    hp_-=12; hurtAnim_=.38; attackFlash_=0; attackPending_=false; interactAnim_=0;
+                    message_="The shade strikes. Retreat during its wind-up, or interrupt it.";
+                    if(hp_<=0) Die();
+                }
+            }
+        } else if(alive && inRange && enemyHurtAnim_<=0) {
             damageClock_+=dt;
-            if(damageClock_>=.8) { hp_-=12; damageClock_=0; message_="A shade draws near. SPACE: strike, or retreat."; if(hp_<=0) Die(); }
+            if(damageClock_>=.20) {
+                damageClock_=0; enemyAttackAnim_=.75; enemyAttackPending_=true;
+                const double sx=DX(player_,e)-DY(player_,e);
+                if(sx>.05) enemyFacingSide_=1;
+                else if(sx<-.05) enemyFacingSide_=-1;
+            }
         } else damageClock_=0;
     }
+    const double moved=std::hypot(DX(player_,before),DY(player_,before));
+    const bool walking=moved>.00001 && moved<1.0;
+    if(walking) { walkPhase_+=moved*8.0; FaceToward(Position{before.cx,before.cy,before.x+2*DX(player_,before),before.y+2*DY(player_,before)}); }
+    const double desired=walking?1.0:0.0;
+    walkBlend_+=(desired-walkBlend_)*std::min(1.0,dt*16.0);
     if(autosave_>=20) { Save(); autosave_=0; }
 }
 void Game::Die() {
     NPC n; n.id=nextId_++; n.pos=player_; n.traits=traits_; npcs_.push_back(n);
     traits_=Traits{}; hp_=100; player_=Position{}; player_.x=8; player_.y=8;
     dialogOpen_=false; talking_=-1; ClearInput(); Stream();
+    attackFlash_=interactAnim_=hurtAnim_=enemyHurtAnim_=walkBlend_=walkPhase_=0; attackPending_=false; damageClock_=0;
+    enemyAttackAnim_=0; enemyAttackPending_=false;
     message_="Life "+Number(n.id)+" ended. An echo was born at your last position.";
     Save();
 }
 void Game::Interact() {
     if(dialogOpen_) { dialogOpen_=false; return; }
+    if(journal_ || attackFlash_>0 || hurtAnim_>0 || interactAnim_>0) return;
     double best=2.3; talking_=-1;
     for(size_t i=0;i<npcs_.size();++i) {
         double d=std::hypot(DX(npcs_[i].pos,player_),DY(npcs_[i].pos,player_));
@@ -166,6 +214,7 @@ void Game::Interact() {
     if(talking_>=0) { dialogOpen_=true; Talk(0); return; }
     Key key={player_.cx,player_.cy}; auto p=Landmark(key);
     if(std::hypot(DX(p,player_),DY(p,player_))<2.5) {
+        FaceToward(p); interactAnim_=.65;
         if(collected_.insert(key).second) {
             ++relics_; Raise(traits_.curiosity);
             const auto h=Hash(key.first,key.second);
@@ -184,6 +233,7 @@ void Game::Talk(int topic) {
         if(relics_<=0) { speech_="You have no ember to share. Search an amber altar in the wilderness."; return; }
         --relics_; Raise(traits_.kindness); Raise(n.trust);
     }
+    FaceToward(n.pos); interactAnim_=topic==2?.8:.65;
     Raise(n.conversations);
     DialogueContext c; c.npc=n; c.relics=relics_; c.topic=topic==0?"memory":(topic==1?"rumor":"gift");
     speech_=dialogue_->Generate(c); Save();
@@ -251,14 +301,71 @@ void Game::Tree(Renderer& r,Point p,int v) {
         r.Polygon({{p.x,y-58-v*3},{p.x+w,y-14},{p.x+2,y-19}},Color(.15f,.25f,.21f));
     }
 }
-void Game::Person(Renderer& r,Point p,Color cloak,bool player) {
+void Game::Person(Renderer& r,Point p,Color cloak,bool player,bool enemy) {
+    const float side=player?facingSide_:(enemy?enemyFacingSide_:1.f);
+    const float gait=player?float(std::sin(walkPhase_)*walkBlend_):0;
+    const float hurt=float(player?hurtAnim_:(enemy?enemyHurtAnim_:0));
+    const float reach=player && interactAnim_>0?float(std::sin((1.0-interactAnim_/.8)*3.14159265)):0;
+    const float attack=player && attackFlash_>0?float(1.0-attackFlash_/.42):
+        (enemy && enemyAttackAnim_>0?float(1.0-enemyAttackAnim_/.75):-1);
+    const float recoil=hurt>0?float(std::sin(hurt*32)*hurt*13):0;
+    const float bob=player?-std::abs(gait)*2.f:float(std::sin(time_*2.2+p.x*.01)*.6);
+    // Screen-space pose offsets never alter collision, camera, or saved positions.
+    const float lean=recoil+side*(reach*3+(attack>=0?std::sin(attack*3.14159265f)*3:0));
     r.Ellipse(p.x,p.y+2,12,5,Color(0,0,0,.4f));
-    r.Rect(p.x-6,p.y-10,4,11,Color(.10f,.11f,.12f)); r.Rect(p.x+2,p.y-10,4,11,Color(.10f,.11f,.12f));
-    r.Polygon({{p.x-6,p.y-30},{p.x+6,p.y-30},{p.x+11,p.y-7},{p.x-11,p.y-7}},cloak);
-    r.Ellipse(p.x,p.y-33,7,8,Color(.65f,.55f,.41f));
-    r.Polygon({{p.x-8,p.y-34},{p.x,p.y-44},{p.x+8,p.y-34}},cloak);
-    r.Rect(p.x-4,p.y-34,8,3,Color(.14f,.15f,.15f));
-    if(player) { r.Rect(p.x+11,p.y-24,2,17,Gold); r.Ellipse(p.x+12,p.y-26,3,5,Color(2.8f,1.55f,.55f)); }
+    auto point=[&](float x,float y)->Point { return {p.x+side*x+lean*(-y/40.f),p.y+y+bob}; };
+    auto poly=[&](std::vector<Point> vertices,Color c) {
+        for(auto& v:vertices) v=point(v.x,v.y); r.Polygon(vertices,c);
+    };
+    auto limb=[&](float x1,float y1,float x2,float y2,float width,Color c) {
+        float dx=x2-x1,dy=y2-y1,len=std::sqrt(dx*dx+dy*dy);
+        if(len<.001f) return;
+        float nx=-dy/len*width*.5f,ny=dx/len*width*.5f;
+        poly({{x1+nx,y1+ny},{x2+nx,y2+ny},{x2-nx,y2-ny},{x1-nx,y1-ny}},c);
+    };
+    if(hurt>0) {
+        float flash=.45f+.35f*float(std::abs(std::sin(hurt*45)));
+        cloak=Color(cloak.r*(1-flash)+flash,cloak.g*(1-flash)+flash*.4f,cloak.b*(1-flash)+flash*.35f);
+    }
+    const Color boot(.10f,.11f,.12f),skin(.65f,.55f,.41f);
+    limb(-4,-12,-5+gait*3,-1-std::max(0.f,gait)*3,4,boot);
+    limb(4,-12,5-gait*3,-1-std::max(0.f,-gait)*3,4,boot);
+    limb(-6,-28,-10-gait*3,-17+gait*2,4,cloak);
+    poly({{-6,-30},{6,-30},{11+gait*2,-7},{-11+gait*2,-7}},cloak);
+    Point head=point(0,-33);
+    r.Ellipse(head.x,head.y,7,8,skin);
+    poly({{-8,-34},{0,-44},{8,-34}},cloak);
+    // Preserve facing while stationary; upward travel shifts the visible face toward the hood.
+    float faceY=player && facingY_<-.3f?-36.f:-34.f;
+    poly({{-1,faceY},{6,faceY},{6,faceY+3},{-1,faceY+3}},boot);
+    float handX=11-gait*3+reach*9,handY=-19+gait*2-reach*9;
+    if(attack>=0) {
+        // 0-.33 anticipation, .33-.67 slash, .67-1 recovery.
+        float angle;
+        if(attack<.33f) angle=-.6f-attack/.33f*1.7f;
+        else if(attack<.67f) angle=-2.3f+(attack-.33f)/.34f*3.0f;
+        else angle=.7f-(attack-.67f)/.33f*1.3f;
+        handX=8+std::cos(angle)*10; handY=-25+std::sin(angle)*10;
+        limb(6,-28,handX,handY,5,cloak);
+        limb(handX,handY,handX+std::cos(angle)*23,handY+std::sin(angle)*23,3,enemy?Color(.72f,.32f,.38f):Color(.82f,.87f,.84f));
+        limb(handX-std::sin(angle)*4,handY+std::cos(angle)*4,handX+std::sin(angle)*4,handY-std::cos(angle)*4,2,Gold);
+        if(attack>=.33f && attack<.75f) {
+            // Short fading arc following the blade, instead of an expanding attack disc.
+            for(int i=0;i<10;++i) {
+                float a=angle-i*.09f,b=a-.09f;
+                poly({{8+std::cos(a)*30,-25+std::sin(a)*30},{8+std::cos(a)*34,-25+std::sin(a)*34},
+                      {8+std::cos(b)*34,-25+std::sin(b)*34},{8+std::cos(b)*30,-25+std::sin(b)*30}},
+                     enemy?Color(.85f,.26f,.32f,(1-i/10.f)*.55f):Color(.95f,.83f,.57f,(1-i/10.f)*.55f));
+            }
+        }
+    } else limb(6,-28,handX,handY,4,cloak);
+    Point hand=point(handX,handY); r.Ellipse(hand.x,hand.y,2.5f,2.5f,skin);
+    if(player) {
+        // The lantern follows the free hand and still emits through HDR bloom.
+        float lx=-11-gait*3,ly=-18+gait*2;
+        limb(lx,ly,lx,ly+11,2,Gold);
+        Point light=point(lx,ly+12); r.Ellipse(light.x,light.y,3,5,Color(2.8f,1.55f,.55f));
+    }
 }
 void Game::House(Renderer& r,Point p) {
     r.Ellipse(p.x+12,p.y,70,23,Color(0,0,0,.25f));
@@ -317,11 +424,10 @@ void Game::Draw(Renderer& r) {
     Key key={player_.cx,player_.cy};
     if(key!=Key{0,0} && !defeated_.count(key)) {
         auto e=Enemy(); Point q=Project(e,r);
-        enqueue(e,[&,q] { Person(r,q,Color(.29f,.14f,.20f),false); r.Text(q.x-20,q.y-53,"SHADE",Color(.8f,.40f,.36f)); });
+        enqueue(e,[&,q] { Person(r,q,Color(.29f,.14f,.20f),false,true); r.Text(q.x-20,q.y-53,"SHADE",Color(.8f,.40f,.36f)); });
     }
     Point player=Project(player_,r);
-    enqueue(player_,[&,player] { Person(r,player,Color(.63f,.40f,.23f),true);
-        if(attackFlash_>0) r.Ellipse(player.x,player.y-15,38,19,Color(.95f,.83f,.57f,float(attackFlash_))); });
+    enqueue(player_,[&,player] { Person(r,player,Color(.63f,.40f,.23f),true); });
     std::stable_sort(objects.begin(),objects.end(),[](const Object& a,const Object& b){ return a.depth<b.depth; });
     for(auto& o:objects) o.draw();
     r.EndScene(); // World-only HDR and lens effects; HUD stays sharp.
@@ -376,5 +482,7 @@ void Game::Draw(Renderer& r) {
     }
 }
 }
+
+
 
 

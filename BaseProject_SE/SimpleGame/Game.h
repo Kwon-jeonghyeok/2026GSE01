@@ -47,6 +47,13 @@ private:
     int hp_=100,relics_=0,kills_=0;
     std::uint64_t nextId_=1;
     double time_=0,attackFlash_=0,damageClock_=0,autosave_=0;
+    double walkPhase_=0,walkBlend_=0,interactAnim_=0,hurtAnim_=0,enemyHurtAnim_=0;
+    float facingX_=1,facingY_=0;
+    float facingSide_=1; // Retain sprite orientation during nearly vertical motion.
+    bool attackPending_=false;
+    double enemyAttackAnim_=0;
+    bool enemyAttackPending_=false;
+    float enemyFacingSide_=1;
     double enemyHealth_=3;
     Key enemyKey_={0,0};
     int talking_=-1;
@@ -61,12 +68,14 @@ private:
     int Tile(const Position& p) const;
     void Stream();
     void Interact();
+    void Strike();
+    void FaceToward(const Position& target);
     void Die();
     void Talk(int topic);
     void Load();
     Point Project(const Position& p,const Renderer& r,float z=0) const;
     void Tree(Renderer& r,Point p,int variant);
-    void Person(Renderer& r,Point p,Color cloak,bool player);
+    void Person(Renderer& r,Point p,Color cloak,bool player,bool enemy=false);
     void House(Renderer& r,Point p);
 };
 }
