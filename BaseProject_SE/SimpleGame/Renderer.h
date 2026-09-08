@@ -1,35 +1,46 @@
 #pragma once
-
 #include <string>
-#include <cstdlib>
-#include <fstream>
-#include <iostream>
+#include <vector>
+#include "Dependencies/glew.h"
 
-#include "Dependencies\glew.h"
-
-class Renderer
-{
-public:
-	Renderer(int windowSizeX, int windowSizeY);
-	~Renderer();
-
-	bool IsInitialized();
-	void DrawSolidRect(float x, float y, float z, float size, float r, float g, float b, float a);
-
-private:
-	void Initialize(int windowSizeX, int windowSizeY);
-	bool ReadFile(char* filename, std::string *target);
-	void AddShader(GLuint ShaderProgram, const char* pShaderText, GLenum ShaderType);
-	GLuint CompileShaders(char* filenameVS, char* filenameFS);
-	void CreateVertexBufferObjects();
-	void GetGLPosition(float x, float y, float *newX, float *newY);
-
-	bool m_Initialized = false;
-	
-	unsigned int m_WindowSizeX = 0;
-	unsigned int m_WindowSizeY = 0;
-
-	GLuint m_VBORect = 0;
-	GLuint m_SolidRectShader = 0;
+struct Color { float r, g, b, a; Color(float R, float G, float B, float A=1):r(R),g(G),b(B),a(A){} };
+struct Point { float x,y; };
+struct PostProcessSettings {
+    bool enabled=true;
+    float exposure=1.15f;
+    float bloomStrength=.32f;
+    float bloomThreshold=1.0f;
+    float vignetteStrength=.38f;
+    float edgeBlurStrength=.65f;
 };
-
+class Renderer {
+public:
+    Renderer(int width, int height);
+    ~Renderer();
+    Renderer(const Renderer&)=delete;
+    Renderer& operator=(const Renderer&)=delete;
+    bool IsInitialized() const { return true; }
+    void Resize(int width, int height);
+    void Begin();
+    void EndScene(); // Composite the world before drawing screen-space UI.
+    PostProcessSettings& Effects() { return effects_; }
+    bool HasHDR() const { return ready_; }
+    void Polygon(const std::vector<Point>& points, Color color);
+    void Rect(float x,float y,float w,float h,Color color);
+    void Ellipse(float x,float y,float rx,float ry,Color color);
+    void Text(float x,float y,const std::string& text,Color color,bool large=false);
+    void DrawSolidRect(float x,float y,float z,float size,float r,float g,float b,float a);
+    int Width() const { return width_; }
+    int Height() const { return height_; }
+private:
+    int width_,height_;
+    PostProcessSettings effects_;
+    bool supported_=false, ready_=false, drawingScene_=false;
+    GLuint framebuffers_[5]={}, textures_[5]={};
+    GLuint sceneProgram_=0, filterProgram_=0, compositeProgram_=0;
+    void ReleaseTargets();
+    void CreateTargets();
+    void SetColor(Color c);
+    void ScreenQuad();
+    void Filter(GLuint source,int destination,float dx,float dy,int mode);
+};
