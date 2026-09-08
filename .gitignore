@@ -1,0 +1,21 @@
+# Visual Studio local state and generated build files
+.vs/
+**/SimpleGame/x64/
+*.exe
+*.ilk
+*.pdb
+*.obj
+*.log
+*.pch
+*.idb
+*.ipdb
+*.iobj
+*.tlog
+*.lastbuildstate
+*.suo
+*.db
+*.vcxproj.user
+*.exe.recipe
+
+# Original project archive (extracted sources are tracked)
+/BaseProject_SE.zip
