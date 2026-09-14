@@ -163,6 +163,7 @@
   <ItemGroup>
     <ClCompile Include="Renderer.cpp" />
     <ClCompile Include="Game.cpp" />
+    <ClCompile Include="GameLevelOne.cpp" />
     <ClCompile Include="SimpleGame.cpp" />
     <ClCompile Include="stdafx.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
@@ -172,11 +173,26 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <None Include="Shaders\Fullscreen.vs" />
+    <None Include="Shaders\Scene.vs" />
+    <None Include="Shaders\Filter.fs" />
+    <None Include="Shaders\Composite.fs" />
+    <None Include="Shaders\Scene.fs" />
     <None Include="Shaders\SolidRect.fs" />
     <None Include="Shaders\SolidRect.vs" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
+  <ItemGroup>
+    <RuntimeShader Include="$(ProjectDir)Shaders\*.vs;$(ProjectDir)Shaders\*.fs" />
+    <UpToDateCheckInput Include="@(RuntimeShader)" />
+    <UpToDateCheckOutput Include="@(RuntimeShader->'$(OutDir)Shaders\%(Filename)%(Extension)')" />
+  </ItemGroup>
+  <Target Name="CopyRuntimeShaders" AfterTargets="Build">
+    <Copy SourceFiles="@(RuntimeShader)" DestinationFolder="$(OutDir)Shaders" SkipUnchangedFiles="true" />
+  </Target>
 </Project>
+
+
 

@@ -12,63 +12,139 @@ This program is distributed WITHOUT ANY WARRANTY.
 #include <chrono>
 #include <iostream>
 
-namespace {
-std::unique_ptr<Renderer> renderer;
-std::unique_ptr<ash::Game> game;
-auto previous=std::chrono::steady_clock::now();
-void Display() { if(game && renderer) { game->Draw(*renderer); glutSwapBuffers(); } }
-void Resize(int w,int h) {
-    if(w<960 || h<640) { glutReshapeWindow(w<960?960:w,h<640?640:h); return; }
-    if(renderer) renderer->Resize(w,h);
-}
-void Tick(int) {
-    const auto now=std::chrono::steady_clock::now();
-    double dt=std::chrono::duration<double>(now-previous).count(); previous=now;
-    if(dt>.05) dt=.05;
-    if(game) game->Update(dt);
-    glutPostRedisplay(); glutTimerFunc(16,Tick,0);
-}
-void Down(unsigned char k,int,int) {
-    if(renderer && (k=='[' || k==']')) {
-        float& exposure=renderer->Effects().exposure;
-        exposure+=(k=='['?-.1f:.1f);
-        if(exposure<.1f) exposure=.1f;
-        if(exposure>5.f) exposure=5.f;
-        return;
-    }
-    if(game) game->KeyDown(k);
-}
-void Special(int key,int,int) {
-    if(!renderer) return;
-    auto& e=renderer->Effects();
-    switch(key) {
-    case GLUT_KEY_F1: e.enabled=!e.enabled; break;
-    case GLUT_KEY_F2: e.bloomStrength=e.bloomStrength>0?0.f:.32f; break;
-    case GLUT_KEY_F3: e.vignetteStrength=e.vignetteStrength>0?0.f:.38f; break;
-    case GLUT_KEY_F4: e.edgeBlurStrength=e.edgeBlurStrength>0?0.f:.65f; break;
-    case GLUT_KEY_F5: e=PostProcessSettings{}; break;
-    }
-}
-void Up(unsigned char k,int,int) { if(game) game->KeyUp(k); }
-void Entry(int state) { if(state==GLUT_LEFT && game) game->ClearInput(); }
-void Visibility(int state) { if(state!=GLUT_VISIBLE && game) game->ClearInput(); }
-void Close() { if(game) game->Save(); renderer.reset(); } // Release GL objects before context destruction.
-}
-int main(int argc,char** argv) {
-    glutInit(&argc,argv);
-    glutInitDisplayMode(GLUT_DOUBLE|GLUT_RGBA);
-    glutInitWindowSize(1280,800);
-    glutCreateWindow("ASH / AFTERLIGHT - 2026GSE01 Prototype");
-    if(glewInit()!=GLEW_OK || !GLEW_VERSION_2_0) {
-        std::cerr<<"OpenGL 2.0 compatibility support is required.\n"; return 1;
-    }
-    renderer.reset(new Renderer(1280,800)); game.reset(new ash::Game());
-    glutSetOption(GLUT_ACTION_ON_WINDOW_CLOSE,GLUT_ACTION_GLUTMAINLOOP_RETURNS);
-    glutIgnoreKeyRepeat(1);
-    glutDisplayFunc(Display); glutReshapeFunc(Resize);
-    glutKeyboardFunc(Down); glutKeyboardUpFunc(Up); glutSpecialFunc(Special);
-    glutEntryFunc(Entry); glutVisibilityFunc(Visibility); glutCloseFunc(Close);
-    previous=std::chrono::steady_clock::now(); glutTimerFunc(16,Tick,0);
-    glutMainLoop(); game.reset(); renderer.reset(); return 0;
-}
+namespace
+{
+    std::unique_ptr<Renderer> renderer;
+    std::unique_ptr<ash::Game> game;
+    auto previous = std::chrono::steady_clock::now();
 
+    void Display()
+    {
+        if (game && renderer)
+        {
+            game->Draw(*renderer);
+            glutSwapBuffers();
+        }
+    }
+
+    void Resize(int w, int h)
+    {
+        if (w < 960 || h < 640)
+        {
+            glutReshapeWindow(w < 960 ? 960 : w, h < 640 ? 640 : h);
+            return;
+        }
+        if (renderer)
+            renderer->Resize(w, h);
+    }
+
+    void Tick(int)
+    {
+        const auto now = std::chrono::steady_clock::now();
+        double dt = std::chrono::duration<double>(now - previous).count();
+        previous = now;
+        if (dt > .05)
+            dt = .05;
+        if (game)
+            game->Update(dt);
+        glutPostRedisplay();
+        glutTimerFunc(16, Tick, 0);
+    }
+
+    void Down(unsigned char k, int, int)
+    {
+        if (renderer && (k == '[' || k == ']'))
+        {
+            float& exposure = renderer->Effects().exposure;
+            exposure += (k == '[' ? -.1f : .1f);
+            if (exposure < .1f)
+                exposure = .1f;
+            if (exposure > 5.f)
+                exposure = 5.f;
+            return;
+        }
+        if (game)
+            game->KeyDown(k);
+    }
+
+    void Special(int key, int, int)
+    {
+        if (!renderer)
+            return;
+        auto& e = renderer->Effects();
+        switch (key)
+        {
+        case GLUT_KEY_F1:
+            e.enabled = !e.enabled;
+            break;
+        case GLUT_KEY_F2:
+            e.bloomStrength = e.bloomStrength > 0 ? 0.f : .32f;
+            break;
+        case GLUT_KEY_F3:
+            e.vignetteStrength = e.vignetteStrength > 0 ? 0.f : .38f;
+            break;
+        case GLUT_KEY_F4:
+            e.edgeBlurStrength = e.edgeBlurStrength > 0 ? 0.f : .65f;
+            break;
+        case GLUT_KEY_F5:
+            e = PostProcessSettings{};
+            break;
+        }
+    }
+
+    void Up(unsigned char k, int, int)
+    {
+        if (game)
+            game->KeyUp(k);
+    }
+
+    void Entry(int state)
+    {
+        if (state == GLUT_LEFT && game)
+            game->ClearInput();
+    }
+
+    void Visibility(int state)
+    {
+        if (state != GLUT_VISIBLE && game)
+            game->ClearInput();
+    }
+
+    void Close()
+    {
+        if (game)
+            game->Save();
+        renderer.reset();
+    } // Release GL objects before context destruction.
+} // namespace
+
+int main(int argc, char** argv)
+{
+    glutInit(&argc, argv);
+    glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA);
+    glutInitWindowSize(1280, 800);
+    glutCreateWindow("ASH / AFTERLIGHT - 2026GSE01 Prototype");
+    if (glewInit() != GLEW_OK || !GLEW_VERSION_2_0)
+    {
+        std::cerr << "OpenGL 2.0 compatibility support is required.\n";
+        return 1;
+    }
+    renderer.reset(new Renderer(1280, 800));
+    game.reset(new ash::Game());
+    glutSetOption(GLUT_ACTION_ON_WINDOW_CLOSE, GLUT_ACTION_GLUTMAINLOOP_RETURNS);
+    glutIgnoreKeyRepeat(1);
+    glutDisplayFunc(Display);
+    glutReshapeFunc(Resize);
+    glutKeyboardFunc(Down);
+    glutKeyboardUpFunc(Up);
+    glutSpecialFunc(Special);
+    glutEntryFunc(Entry);
+    glutVisibilityFunc(Visibility);
+    glutCloseFunc(Close);
+    previous = std::chrono::steady_clock::now();
+    glutTimerFunc(16, Tick, 0);
+    glutMainLoop();
+    game.reset();
+    renderer.reset();
+    return 0;
+}

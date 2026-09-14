@@ -39,6 +39,7 @@
     <ClCompile Include="SimpleGame.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
+    <ClCompile Include="GameLevelOne.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="Game.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="Renderer.cpp">
       <Filter>소스 파일</Filter>
@@ -52,4 +53,13 @@
       <Filter>소스 파일\Shaders</Filter>
     </None>
   </ItemGroup>
+  <ItemGroup>
+    <None Include="Shaders\Scene.vs" />
+    <None Include="Shaders\Scene.fs" />
+    <None Include="Shaders\Fullscreen.vs" />
+    <None Include="Shaders\Filter.fs" />
+    <None Include="Shaders\Composite.fs" />
+  </ItemGroup>
 </Project>
+
+

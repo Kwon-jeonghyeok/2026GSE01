@@ -19,3 +19,9 @@
 
 # Original project archive (extracted sources are tracked)
 /BaseProject_SE.zip
+
+# Shader copies deployed by MSBuild; source shaders are tracked under SimpleGame/Shaders.
+/BaseProject_SE/Debug/Shaders/
+/BaseProject_SE/Release/Shaders/
+/BaseProject_SE/x64/Debug/Shaders/
+/BaseProject_SE/x64/Release/Shaders/
