@@ -1,4 +1,4 @@
-/*
+﻿/*
 Copyright 2022 Lee Taek Hee (Tech University of Korea)
 This program is free software: you can redistribute it and/or modify
 it under the terms of the What The Hell License. Do it plz.
@@ -11,6 +11,10 @@ This program is distributed WITHOUT ANY WARRANTY.
 #include <memory>
 #include <chrono>
 #include <iostream>
+#include <sstream>
+#include <iomanip>
+#include <limits>
+#include <algorithm>
 
 namespace
 {
@@ -18,12 +22,59 @@ namespace
     std::unique_ptr<ash::Game> game;
     auto previous = std::chrono::steady_clock::now();
 
+    class FrameProfiler
+    {
+    public:
+        void BeginFrame()
+        {
+            if (!started_)
+            {
+                windowStart_ = std::chrono::steady_clock::now();
+                started_ = true;
+            }
+        }
+
+        void EndFrame(std::uint64_t drawCalls)
+        {
+            ++frames_;
+            totalDrawCalls_ += drawCalls;
+            minDrawCalls_ = std::min(minDrawCalls_, drawCalls);
+            maxDrawCalls_ = std::max(maxDrawCalls_, drawCalls);
+            const auto now = std::chrono::steady_clock::now();
+            const double seconds = std::chrono::duration<double>(now - windowStart_).count();
+            if (seconds < 1.0)
+                return;
+
+            std::ostringstream log;
+            log << std::fixed << std::setprecision(1) << "[Perf] FPS=" << frames_ / seconds
+                << " | frame_ms(avg)=" << seconds * 1000.0 / frames_
+                << " | DrawCalls/frame last=" << drawCalls
+                << " avg=" << double(totalDrawCalls_) / frames_ << " min=" << minDrawCalls_
+                << " max=" << maxDrawCalls_ << '\n';
+            std::cout << log.str();
+
+            windowStart_ = now;
+            frames_ = totalDrawCalls_ = maxDrawCalls_ = 0;
+            minDrawCalls_ = (std::numeric_limits<std::uint64_t>::max)();
+        }
+
+    private:
+        bool started_ = false;
+        std::chrono::steady_clock::time_point windowStart_;
+        std::uint64_t frames_ = 0, totalDrawCalls_ = 0, maxDrawCalls_ = 0;
+        std::uint64_t minDrawCalls_ = (std::numeric_limits<std::uint64_t>::max)();
+    };
+
+    FrameProfiler profiler;
+
     void Display()
     {
         if (game && renderer)
         {
+            profiler.BeginFrame();
             game->Draw(*renderer);
             glutSwapBuffers();
+            profiler.EndFrame(renderer->FrameDrawCalls());
         }
     }
 

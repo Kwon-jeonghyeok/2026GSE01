@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <string>
 #include <vector>
 #include <map>
@@ -46,6 +46,11 @@ public:
     void Begin();
     void EndScene(); // Composite the world before drawing screen-space UI.
 
+    std::uint64_t FrameDrawCalls() const
+    {
+        return frameDrawCalls_;
+    }
+
     PostProcessSettings& Effects()
     {
         return effects_;
@@ -73,6 +78,8 @@ public:
     }
 
 private:
+    std::uint64_t frameDrawCalls_ = 0;
+
     struct MeshVertex
     {
         float x, y, u, v;

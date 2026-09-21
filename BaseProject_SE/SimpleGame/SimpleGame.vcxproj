@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -157,12 +157,24 @@
   <ItemGroup>
     <ClInclude Include="Renderer.h" />
     <ClInclude Include="Game.h" />
+    <ClInclude Include="Actor.h" />
+    <ClInclude Include="SceneGraph.h" />
+    <ClInclude Include="GameActors.h" />
+
     <ClInclude Include="stdafx.h" />
     <ClInclude Include="targetver.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Renderer.cpp" />
     <ClCompile Include="Game.cpp" />
+    <ClCompile Include="SceneGraph.cpp" />
+    <ClCompile Include="GameActors.cpp" />
+    <ClCompile Include="GameScene.cpp" />
+    <ClCompile Include="GameNavigation.cpp" />
+    <ClCompile Include="GameProgression.cpp" />
+    <ClCompile Include="GamePersistence.cpp" />
+    <ClCompile Include="GamePresentation.cpp" />
+
     <ClCompile Include="GameLevelOne.cpp" />
     <ClCompile Include="SimpleGame.cpp" />
     <ClCompile Include="stdafx.cpp">

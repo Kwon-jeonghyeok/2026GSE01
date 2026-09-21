@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <cstdint>
 #include <map>
 #include <set>
@@ -7,70 +7,15 @@
 #include <memory>
 #include <iosfwd>
 #include "Renderer.h"
+#include "SceneGraph.h"
+#include "GameActors.h"
+#include <array>
 
 namespace ash
 {
-    using Coord = std::int64_t;
-    using Key = std::pair<Coord, Coord>;
-
-    struct Position
-    {
-        Coord cx = 0, cy = 0;
-        double x = 0, y = 0;
-    };
-
-    struct Traits
-    {
-        int kindness = 0, courage = 0, curiosity = 0;
-    };
-
-    struct NPC
-    {
-        std::uint64_t id = 0;
-        Position pos;
-        Traits traits;
-        int conversations = 0, trust = 0;
-    };
-
     struct Chunk
     {
         std::vector<int> tiles;
-    };
-
-    struct FarmingEnemy
-    {
-        Position pos;
-        Position aim;
-        int hp = 24;
-        bool boss = false;
-        double attack = 0;
-        double hurt = 0;
-        double cooldown = 0;
-        bool pending = false;
-        float facing = 1;
-    };
-
-    struct Projectile
-    {
-        Position pos;
-        double vx = 0;
-        double vy = 0;
-        double remaining = 8;
-        int damage = 10;
-    };
-
-    enum class LootKind
-    {
-        Soul,
-        Shard,
-        Health
-    };
-
-    struct Loot
-    {
-        Position pos;
-        LootKind kind = LootKind::Soul;
-        int amount = 1;
     };
 
     struct FarmingProgress
@@ -83,13 +28,13 @@ namespace ash
         int harvested = 0;
         bool bossSpawned = false;
         bool cleared = false;
-        std::vector<FarmingEnemy> enemies;
-        std::vector<Loot> loot;
+        std::vector<std::shared_ptr<EnemyActor>> enemies;
+        std::vector<std::shared_ptr<LootActor>> loot;
     };
 
     struct DialogueContext
     {
-        NPC npc;
+        NPCActor npc;
         int relics = 0;
         std::string topic;
     };
@@ -109,6 +54,11 @@ namespace ash
         std::string Generate(const DialogueContext& context) override;
     };
 
+    class PlayerActor;
+    class EnvironmentActor;
+    class HUDActor;
+    class TelegraphActor;
+
     class Game
     {
     public:
@@ -120,12 +70,37 @@ namespace ash
         void ClearInput();
         bool Save();
 
+        SceneGraph& Scene()
+        {
+            return scene_;
+        }
+
     private:
+        friend class PlayerActor;
+        friend class EnvironmentActor;
+        friend class HUDActor;
+        friend class TelegraphActor;
+        friend struct NPCActor;
+        friend struct EnemyActor;
+        friend struct ProjectileActor;
+        friend struct LootActor;
+        SceneGraph scene_;
+        ActorId terrainRoot_ = 0, entityRoot_ = 0, uiRoot_ = 0;
+        std::shared_ptr<PlayerActor> playerActor_;
+        std::map<Key, ActorId> chunkActors_;
+        std::set<ActorId> dynamicActorIds_;
+        std::map<ActorId, ActorId> telegraphActors_;
+        bool diedThisFrame_ = false;
+        std::array<int, 625> flowDistance_{};
+        void SyncScene();
+        void BuildFlowField();
+        void UpdatePlayer(double dt);
+        void DrawHUD(Renderer& renderer);
         static const int Side = 16;
         Position player_;
         std::map<Key, Chunk> chunks_;
         std::set<Key> collected_, visited_, defeated_;
-        std::vector<NPC> npcs_;
+        std::vector<std::shared_ptr<NPCActor>> npcs_;
         Traits traits_;
         std::unique_ptr<DialogueProvider> dialogue_;
         bool keys_[256] = {};
@@ -146,23 +121,23 @@ namespace ash
         std::string message_, speech_;
         std::wstring savePath_;
         FarmingProgress farming_;
-        std::vector<Projectile> projectiles_;
+        std::vector<std::shared_ptr<ProjectileActor>> projectiles_;
         double shotCooldown_ = 0;
         double levelFlash_ = 0;
         bool autoFire_ = true;
         bool newGamePrompt_ = false;
         void NewGame();
         Chunk GenerateChunk(Key key) const;
-        void PursueBoss(FarmingEnemy& enemy, double dt);
+        void PursueBoss(EnemyActor& enemy, double dt);
         void SpawnRegion(Key key);
         static void RepairConnectivity(Chunk& chunk);
         void UpdateFarming(double dt);
         void FireProjectile();
         void UpgradeWeapon();
         void GainXP(int amount);
-        void Defeat(FarmingEnemy& enemy);
+        void Defeat(EnemyActor& enemy);
         void DrawFarmingHUD(Renderer& r);
-        void DrawFarmingEnemy(Renderer& r, const FarmingEnemy& enemy);
+        void DrawFarmingEnemy(Renderer& r, const EnemyActor& enemy);
         bool ClearShot(const Position& from, const Position& to) const;
         int MaxHealth() const;
         int ProjectileDamage() const;

@@ -1,4 +1,4 @@
-#include "stdafx.h"
+﻿#include "stdafx.h"
 #include "Renderer.h"
 #include "Dependencies/freeglut.h"
 #include <cmath>
@@ -209,6 +209,7 @@ void Renderer::Resize(int w, int h)
 
 void Renderer::Begin()
 {
+    frameDrawCalls_ = 0;
     drawingScene_ = ready_ && effects_.enabled;
     if (supported_)
         glBindFramebuffer(GL_FRAMEBUFFER, drawingScene_ ? framebuffers_[0] : 0);
@@ -362,6 +363,7 @@ void Renderer::DrawMesh(const Mesh& mesh, float x, float y, float sx, float sy)
     glTexCoordPointer(
         2, GL_FLOAT, sizeof(MeshVertex), reinterpret_cast<const void*>(offsetof(MeshVertex, u)));
     glDrawArrays(GL_TRIANGLE_FAN, 0, mesh.count);
+    ++frameDrawCalls_; // Count actual draw submission, including post-processing and UI meshes.
     glDisableClientState(GL_TEXTURE_COORD_ARRAY);
     glDisableClientState(GL_VERTEX_ARRAY);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
