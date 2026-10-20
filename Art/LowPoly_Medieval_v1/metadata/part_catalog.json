@@ -1,0 +1,1601 @@
+{
+  "schema_version": 1,
+  "asset_version": "1.0.0",
+  "coordinate_system": {
+    "blender_up": "+Z",
+    "blender_forward": "-Y",
+    "gltf_up": "+Y",
+    "gltf_forward": "+Z",
+    "units": "meters",
+    "origin": "NPC: sole midpoint; ENV: ground footprint center",
+    "gltf_transform": "Blender (x,y,z) -> glTF (x,z,-y)"
+  },
+  "none_index": 0,
+  "index_policy": "Append only. Never reuse retired IDs. Indices are global, not array offsets.",
+  "parts": [
+    {
+      "part_index": 101,
+      "mesh_name": "NPC_HEAD_M_01",
+      "slot": "head",
+      "kind": "npc",
+      "file": "meshes/npc/NPC_HEAD_M_01.glb",
+      "triangles": 256,
+      "vertices": 149,
+      "materials": [
+        "MAT_SKIN_LIGHT",
+        "MAT_SKIN",
+        "MAT_EYE",
+        "MAT_HAIR_DARK",
+        "MAT_SKIN_SHADOW"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.09975,
+          -0.107,
+          1.51
+        ],
+        "max": [
+          0.09975,
+          0.07206260353588037,
+          1.8
+        ]
+      },
+      "body_type": "M"
+    },
+    {
+      "part_index": 102,
+      "mesh_name": "NPC_BODY_M_TORSO_01",
+      "slot": "torso",
+      "kind": "npc",
+      "file": "meshes/npc/NPC_BODY_M_TORSO_01.glb",
+      "triangles": 92,
+      "vertices": 48,
+      "materials": [
+        "MAT_LINEN"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.20787289481503954,
+          -0.10162674857624153,
+          0.91
+        ],
+        "max": [
+          0.2078728948150395,
+          0.10162674857624154,
+          1.52
+        ]
+      },
+      "body_type": "M"
+    },
+    {
+      "part_index": 103,
+      "mesh_name": "NPC_BODY_M_ARMS_01",
+      "slot": "arms",
+      "kind": "npc",
+      "file": "meshes/npc/NPC_BODY_M_ARMS_01.glb",
+      "triangles": 112,
+      "vertices": 64,
+      "materials": [
+        "MAT_SKIN_LIGHT"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.6537383794784546,
+          -0.08100000023841858,
+          1.0603270530700684
+        ],
+        "max": [
+          0.6537383794784546,
+          0.08100000023841858,
+          1.5165815353393555
+        ]
+      },
+      "body_type": "M"
+    },
+    {
+      "part_index": 104,
+      "mesh_name": "NPC_BODY_M_HANDS_01",
+      "slot": "hands",
+      "kind": "npc",
+      "file": "meshes/npc/NPC_BODY_M_HANDS_01.glb",
+      "triangles": 160,
+      "vertices": 88,
+      "materials": [
+        "MAT_SKIN_LIGHT",
+        "MAT_SKIN"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.7100000000000001,
+          -0.0695909775886583,
+          0.988
+        ],
+        "max": [
+          0.7100000000000001,
+          0.011444863728670918,
+          1.116
+        ]
+      },
+      "body_type": "M"
+    },
+    {
+      "part_index": 105,
+      "mesh_name": "NPC_BODY_M_LEGS_01",
+      "slot": "legs",
+      "kind": "npc",
+      "file": "meshes/npc/NPC_BODY_M_LEGS_01.glb",
+      "triangles": 120,
+      "vertices": 64,
+      "materials": [
+        "MAT_LINEN"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.17706260353588038,
+          -0.07760588073094808,
+          0.08
+        ],
+        "max": [
+          0.17706260353588038,
+          0.0776058807309481,
+          0.96
+        ]
+      },
+      "body_type": "M"
+    },
+    {
+      "part_index": 201,
+      "mesh_name": "NPC_HEAD_F_01",
+      "slot": "head",
+      "kind": "npc",
+      "file": "meshes/npc/NPC_HEAD_F_01.glb",
+      "triangles": 256,
+      "vertices": 149,
+      "materials": [
+        "MAT_SKIN_LIGHT",
+        "MAT_SKIN",
+        "MAT_EYE",
+        "MAT_HAIR_DARK",
+        "MAT_SKIN_SHADOW"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.09975,
+          -0.098,
+          1.51
+        ],
+        "max": [
+          0.09975,
+          0.07206260353588037,
+          1.8
+        ]
+      },
+      "body_type": "F"
+    },
+    {
+      "part_index": 202,
+      "mesh_name": "NPC_BODY_F_TORSO_01",
+      "slot": "torso",
+      "kind": "npc",
+      "file": "meshes/npc/NPC_BODY_F_TORSO_01.glb",
+      "triangles": 92,
+      "vertices": 48,
+      "materials": [
+        "MAT_LINEN"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.18015650883970094,
+          -0.10162674857624153,
+          0.91
+        ],
+        "max": [
+          0.1801565088397009,
+          0.10162674857624154,
+          1.52
+        ]
+      },
+      "body_type": "F"
+    },
+    {
+      "part_index": 203,
+      "mesh_name": "NPC_BODY_F_ARMS_01",
+      "slot": "arms",
+      "kind": "npc",
+      "file": "meshes/npc/NPC_BODY_F_ARMS_01.glb",
+      "triangles": 112,
+      "vertices": 64,
+      "materials": [
+        "MAT_SKIN_LIGHT"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.6537383794784546,
+          -0.0729999989271164,
+          1.0603270530700684
+        ],
+        "max": [
+          0.6537383794784546,
+          0.0729999989271164,
+          1.5144329071044922
+        ]
+      },
+      "body_type": "F"
+    },
+    {
+      "part_index": 204,
+      "mesh_name": "NPC_BODY_F_HANDS_01",
+      "slot": "hands",
+      "kind": "npc",
+      "file": "meshes/npc/NPC_BODY_F_HANDS_01.glb",
+      "triangles": 160,
+      "vertices": 88,
+      "materials": [
+        "MAT_SKIN_LIGHT",
+        "MAT_SKIN"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.7100000000000001,
+          -0.0695909775886583,
+          0.988
+        ],
+        "max": [
+          0.7100000000000001,
+          0.011444863728670918,
+          1.116
+        ]
+      },
+      "body_type": "F"
+    },
+    {
+      "part_index": 205,
+      "mesh_name": "NPC_BODY_F_LEGS_01",
+      "slot": "legs",
+      "kind": "npc",
+      "file": "meshes/npc/NPC_BODY_F_LEGS_01.glb",
+      "triangles": 120,
+      "vertices": 64,
+      "materials": [
+        "MAT_LINEN"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.17706260353588038,
+          -0.07760588073094808,
+          0.08
+        ],
+        "max": [
+          0.17706260353588038,
+          0.0776058807309481,
+          0.96
+        ]
+      },
+      "body_type": "F"
+    },
+    {
+      "part_index": 301,
+      "mesh_name": "NPC_FEET_U_BOOTS_01",
+      "slot": "feet",
+      "kind": "npc",
+      "file": "meshes/npc/NPC_FEET_U_BOOTS_01.glb",
+      "triangles": 176,
+      "vertices": 96,
+      "materials": [
+        "MAT_LEATHER",
+        "MAT_LEATHER_EDGE"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.1717476877432788,
+          -0.1582565801614447,
+          0
+        ],
+        "max": [
+          0.1717476877432788,
+          0.07825658016144471,
+          0.345
+        ]
+      }
+    },
+    {
+      "part_index": 401,
+      "mesh_name": "NPC_HAIR_U_SHORT_01",
+      "slot": "hair",
+      "kind": "npc",
+      "file": "meshes/npc/NPC_HAIR_U_SHORT_01.glb",
+      "triangles": 90,
+      "vertices": 56,
+      "materials": [
+        "MAT_HAIR_DARK"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.095,
+          -0.08199999999999999,
+          1.6533268690109253
+        ],
+        "max": [
+          0.095,
+          0.094,
+          1.818
+        ]
+      }
+    },
+    {
+      "part_index": 402,
+      "mesh_name": "NPC_HAIR_U_LONG_01",
+      "slot": "hair",
+      "kind": "npc",
+      "file": "meshes/npc/NPC_HAIR_U_LONG_01.glb",
+      "triangles": 166,
+      "vertices": 96,
+      "materials": [
+        "MAT_HAIR_BROWN"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.12071281292110204,
+          -0.08199999999999999,
+          1.29
+        ],
+        "max": [
+          0.12071281292110204,
+          0.14472681989798533,
+          1.818
+        ]
+      }
+    },
+    {
+      "part_index": 501,
+      "mesh_name": "NPC_TORSO_U_CIVILIAN_01",
+      "slot": "torso",
+      "kind": "npc",
+      "file": "meshes/npc/NPC_TORSO_U_CIVILIAN_01.glb",
+      "triangles": 134,
+      "vertices": 76,
+      "materials": [
+        "MAT_WOOL",
+        "MAT_LEATHER",
+        "MAT_MAGE_EDGE",
+        "MAT_LINEN"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.22450272640024269,
+          -0.15,
+          0.91
+        ],
+        "max": [
+          0.22450272640024266,
+          0.12102821875897857,
+          1.525
+        ]
+      },
+      "replaces": [
+        "torso"
+      ],
+      "fit": "U_common_envelope",
+      "morph_targets": [
+        "FemaleFit"
+      ]
+    },
+    {
+      "part_index": 601,
+      "mesh_name": "NPC_ARMS_U_CIVILIAN_01",
+      "slot": "arms",
+      "kind": "npc",
+      "file": "meshes/npc/NPC_ARMS_U_CIVILIAN_01.glb",
+      "triangles": 168,
+      "vertices": 96,
+      "materials": [
+        "MAT_WOOL",
+        "MAT_LEATHER"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.6617937088012695,
+          -0.08799999952316284,
+          1.0503658056259155
+        ],
+        "max": [
+          0.6617937088012695,
+          0.08799999952316284,
+          1.5176035165786743
+        ]
+      },
+      "replaces": [
+        "arms"
+      ],
+      "fit": "U_common_envelope",
+      "morph_targets": [
+        "FemaleFit"
+      ]
+    },
+    {
+      "part_index": 502,
+      "mesh_name": "NPC_TORSO_U_ARMOR_01",
+      "slot": "torso",
+      "kind": "npc",
+      "file": "meshes/npc/NPC_TORSO_U_ARMOR_01.glb",
+      "triangles": 248,
+      "vertices": 136,
+      "materials": [
+        "MAT_IRON",
+        "MAT_LEATHER",
+        "MAT_MAGE_EDGE",
+        "MAT_STEEL"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.32125000000000004,
+          -0.1275,
+          0.91
+        ],
+        "max": [
+          0.32125000000000004,
+          0.12102821875897857,
+          1.525
+        ]
+      },
+      "replaces": [
+        "torso"
+      ],
+      "fit": "U_common_envelope",
+      "morph_targets": [
+        "FemaleFit"
+      ]
+    },
+    {
+      "part_index": 602,
+      "mesh_name": "NPC_ARMS_U_ARMOR_01",
+      "slot": "arms",
+      "kind": "npc",
+      "file": "meshes/npc/NPC_ARMS_U_ARMOR_01.glb",
+      "triangles": 168,
+      "vertices": 96,
+      "materials": [
+        "MAT_IRON"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.6617937088012695,
+          -0.08799999952316284,
+          1.0503658056259155
+        ],
+        "max": [
+          0.6617937088012695,
+          0.08799999952316284,
+          1.5176035165786743
+        ]
+      },
+      "replaces": [
+        "arms"
+      ],
+      "fit": "U_common_envelope",
+      "morph_targets": [
+        "FemaleFit"
+      ]
+    },
+    {
+      "part_index": 503,
+      "mesh_name": "NPC_TORSO_U_ARCHER_01",
+      "slot": "torso",
+      "kind": "npc",
+      "file": "meshes/npc/NPC_TORSO_U_ARCHER_01.glb",
+      "triangles": 182,
+      "vertices": 108,
+      "materials": [
+        "MAT_ARCHER",
+        "MAT_LEATHER",
+        "MAT_MAGE_EDGE",
+        "MAT_LINEN",
+        "MAT_LEATHER_EDGE"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.22450272640024269,
+          -0.15795570611953735,
+          0.91
+        ],
+        "max": [
+          0.22450272640024266,
+          0.12102821875897857,
+          1.525
+        ]
+      },
+      "replaces": [
+        "torso"
+      ],
+      "fit": "U_common_envelope",
+      "morph_targets": [
+        "FemaleFit"
+      ]
+    },
+    {
+      "part_index": 603,
+      "mesh_name": "NPC_ARMS_U_ARCHER_01",
+      "slot": "arms",
+      "kind": "npc",
+      "file": "meshes/npc/NPC_ARMS_U_ARCHER_01.glb",
+      "triangles": 168,
+      "vertices": 96,
+      "materials": [
+        "MAT_ARCHER",
+        "MAT_LEATHER"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.6617937088012695,
+          -0.08799999952316284,
+          1.0503658056259155
+        ],
+        "max": [
+          0.6617937088012695,
+          0.08799999952316284,
+          1.5176035165786743
+        ]
+      },
+      "replaces": [
+        "arms"
+      ],
+      "fit": "U_common_envelope",
+      "morph_targets": [
+        "FemaleFit"
+      ]
+    },
+    {
+      "part_index": 504,
+      "mesh_name": "NPC_TORSO_U_MAGE_01",
+      "slot": "torso",
+      "kind": "npc",
+      "file": "meshes/npc/NPC_TORSO_U_MAGE_01.glb",
+      "triangles": 202,
+      "vertices": 116,
+      "materials": [
+        "MAT_MAGE",
+        "MAT_LEATHER",
+        "MAT_MAGE_EDGE",
+        "MAT_LINEN",
+        "MAT_BLUE_GLASS"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.22450272640024269,
+          -0.16385640646055102,
+          0.91
+        ],
+        "max": [
+          0.22450272640024266,
+          0.12102821875897857,
+          1.525
+        ]
+      },
+      "replaces": [
+        "torso"
+      ],
+      "fit": "U_common_envelope",
+      "morph_targets": [
+        "FemaleFit"
+      ]
+    },
+    {
+      "part_index": 604,
+      "mesh_name": "NPC_ARMS_U_MAGE_01",
+      "slot": "arms",
+      "kind": "npc",
+      "file": "meshes/npc/NPC_ARMS_U_MAGE_01.glb",
+      "triangles": 168,
+      "vertices": 96,
+      "materials": [
+        "MAT_MAGE",
+        "MAT_LEATHER"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.6617937088012695,
+          -0.08799999952316284,
+          1.0503658056259155
+        ],
+        "max": [
+          0.6617937088012695,
+          0.08799999952316284,
+          1.5176035165786743
+        ]
+      },
+      "replaces": [
+        "arms"
+      ],
+      "fit": "U_common_envelope",
+      "morph_targets": [
+        "FemaleFit"
+      ]
+    },
+    {
+      "part_index": 505,
+      "mesh_name": "NPC_TORSO_U_SWORDSMAN_01",
+      "slot": "torso",
+      "kind": "npc",
+      "file": "meshes/npc/NPC_TORSO_U_SWORDSMAN_01.glb",
+      "triangles": 158,
+      "vertices": 92,
+      "materials": [
+        "MAT_SWORDSMAN",
+        "MAT_LEATHER",
+        "MAT_MAGE_EDGE",
+        "MAT_LINEN"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.22450272640024269,
+          -0.15,
+          0.91
+        ],
+        "max": [
+          0.22450272640024266,
+          0.12102821875897857,
+          1.525
+        ]
+      },
+      "replaces": [
+        "torso"
+      ],
+      "fit": "U_common_envelope",
+      "morph_targets": [
+        "FemaleFit"
+      ]
+    },
+    {
+      "part_index": 605,
+      "mesh_name": "NPC_ARMS_U_SWORDSMAN_01",
+      "slot": "arms",
+      "kind": "npc",
+      "file": "meshes/npc/NPC_ARMS_U_SWORDSMAN_01.glb",
+      "triangles": 168,
+      "vertices": 96,
+      "materials": [
+        "MAT_SWORDSMAN",
+        "MAT_LEATHER"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.6617937088012695,
+          -0.08799999952316284,
+          1.0503658056259155
+        ],
+        "max": [
+          0.6617937088012695,
+          0.08799999952316284,
+          1.5176035165786743
+        ]
+      },
+      "replaces": [
+        "arms"
+      ],
+      "fit": "U_common_envelope",
+      "morph_targets": [
+        "FemaleFit"
+      ]
+    },
+    {
+      "part_index": 701,
+      "mesh_name": "NPC_LEGS_U_TROUSERS_01",
+      "slot": "legs",
+      "kind": "npc",
+      "file": "meshes/npc/NPC_LEGS_U_TROUSERS_01.glb",
+      "triangles": 120,
+      "vertices": 64,
+      "materials": [
+        "MAT_LEATHER_EDGE"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.1881491579260158,
+          -0.08776855558857223,
+          0.11
+        ],
+        "max": [
+          0.1881491579260158,
+          0.08776855558857224,
+          0.97
+        ]
+      },
+      "replaces": [
+        "legs"
+      ],
+      "morph_targets": [
+        "FemaleFit"
+      ]
+    },
+    {
+      "part_index": 702,
+      "mesh_name": "NPC_LEGS_U_MAGE_ROBE_01",
+      "slot": "legs",
+      "kind": "npc",
+      "file": "meshes/npc/NPC_LEGS_U_MAGE_ROBE_01.glb",
+      "triangles": 112,
+      "vertices": 60,
+      "materials": [
+        "MAT_MAGE",
+        "MAT_MAGE_EDGE"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.26249159849746245,
+          -0.185,
+          0.17
+        ],
+        "max": [
+          0.2624915984974624,
+          0.185,
+          1.035
+        ]
+      },
+      "replaces": [
+        "legs"
+      ],
+      "requires": {
+        "torso": 504
+      },
+      "morph_targets": [
+        "FemaleFit"
+      ]
+    },
+    {
+      "part_index": 801,
+      "mesh_name": "NPC_BACK_U_CLOAK_01",
+      "slot": "back",
+      "kind": "npc",
+      "file": "meshes/npc/NPC_BACK_U_CLOAK_01.glb",
+      "triangles": 20,
+      "vertices": 12,
+      "materials": [
+        "MAT_WOOL"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.29,
+          0.12,
+          0.6
+        ],
+        "max": [
+          0.29,
+          0.305,
+          1.48
+        ]
+      },
+      "incompatible_with": [
+        802
+      ]
+    },
+    {
+      "part_index": 802,
+      "mesh_name": "NPC_BACK_U_QUIVER_01",
+      "slot": "back",
+      "kind": "npc",
+      "file": "meshes/npc/NPC_BACK_U_QUIVER_01.glb",
+      "triangles": 172,
+      "vertices": 104,
+      "materials": [
+        "MAT_LEATHER",
+        "MAT_WOOD_LIGHT",
+        "MAT_LINEN"
+      ],
+      "bounds_m": {
+        "min": [
+          0.09386462718248367,
+          0.132015198469162,
+          1.0341849327087402
+        ],
+        "max": [
+          0.3361353874206543,
+          0.2779847979545593,
+          1.6703556776046753
+        ]
+      },
+      "incompatible_with": [
+        801
+      ]
+    },
+    {
+      "part_index": 901,
+      "mesh_name": "NPC_WEAPON_U_SWORD_01",
+      "slot": "weapon_r",
+      "kind": "npc",
+      "file": "meshes/npc/NPC_WEAPON_U_SWORD_01.glb",
+      "triangles": 51,
+      "vertices": 32,
+      "materials": [
+        "MAT_LEATHER",
+        "MAT_STEEL"
+      ],
+      "bounds_m": {
+        "min": [
+          0.5700000000000001,
+          -0.07200000000000001,
+          0.32
+        ],
+        "max": [
+          0.77,
+          -0.0295,
+          1.100000023841858
+        ]
+      },
+      "socket": "hand_r",
+      "attachment_space": "body_origin"
+    },
+    {
+      "part_index": 902,
+      "mesh_name": "NPC_WEAPON_U_BOW_01",
+      "slot": "weapon_l",
+      "kind": "npc",
+      "file": "meshes/npc/NPC_WEAPON_U_BOW_01.glb",
+      "triangles": 132,
+      "vertices": 80,
+      "materials": [
+        "MAT_WOOD_LIGHT",
+        "MAT_LINEN"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.6858091950416565,
+          -0.07472243160009384,
+          0.5437493920326233
+        ],
+        "max": [
+          -0.5230975151062012,
+          -0.045277565717697144,
+          1.546250581741333
+        ]
+      },
+      "socket": "hand_l",
+      "attachment_space": "body_origin"
+    },
+    {
+      "part_index": 903,
+      "mesh_name": "NPC_WEAPON_U_STAFF_01",
+      "slot": "weapon_r",
+      "kind": "npc",
+      "file": "meshes/npc/NPC_WEAPON_U_STAFF_01.glb",
+      "triangles": 100,
+      "vertices": 58,
+      "materials": [
+        "MAT_WOOD",
+        "MAT_WOOD_LIGHT",
+        "MAT_BLUE_GLASS"
+      ],
+      "bounds_m": {
+        "min": [
+          0.5868632197380066,
+          -0.07990896534380867,
+          0.03999999910593033
+        ],
+        "max": [
+          0.7506279349327087,
+          -0.014091034656191333,
+          2.008
+        ]
+      },
+      "socket": "hand_r",
+      "attachment_space": "body_origin"
+    },
+    {
+      "part_index": 403,
+      "mesh_name": "NPC_HAIR_U_HELMET_01",
+      "slot": "hair",
+      "kind": "npc",
+      "file": "meshes/npc/NPC_HAIR_U_HELMET_01.glb",
+      "triangles": 68,
+      "vertices": 40,
+      "materials": [
+        "MAT_IRON"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.09423571231615126,
+          -0.08684467605606094,
+          1.645
+        ],
+        "max": [
+          0.09423571231615124,
+          0.08684467605606096,
+          1.825
+        ]
+      },
+      "replaces": [
+        "hair"
+      ]
+    },
+    {
+      "part_index": 2001,
+      "mesh_name": "ENV_BLD_HOUSE_TIMBER_01",
+      "slot": "building",
+      "kind": "environment",
+      "file": "meshes/environment/ENV_BLD_HOUSE_TIMBER_01.glb",
+      "triangles": 364,
+      "vertices": 238,
+      "materials": [
+        "MAT_STONE",
+        "MAT_PLASTER",
+        "MAT_WOOD",
+        "MAT_STONE_LIGHT",
+        "MAT_IRON",
+        "MAT_AMBER",
+        "MAT_ROOF"
+      ],
+      "bounds_m": {
+        "min": [
+          -1.7687523365020752,
+          -1.5799999237060547,
+          0.0
+        ],
+        "max": [
+          1.7687523365020752,
+          1.5799999237060547,
+          3.7550000000000003
+        ]
+      }
+    },
+    {
+      "part_index": 2002,
+      "mesh_name": "ENV_BLD_COTTAGE_THATCH_01",
+      "slot": "building",
+      "kind": "environment",
+      "file": "meshes/environment/ENV_BLD_COTTAGE_THATCH_01.glb",
+      "triangles": 364,
+      "vertices": 238,
+      "materials": [
+        "MAT_STONE",
+        "MAT_PLASTER",
+        "MAT_WOOD",
+        "MAT_STONE_LIGHT",
+        "MAT_IRON",
+        "MAT_AMBER",
+        "MAT_THATCH"
+      ],
+      "bounds_m": {
+        "min": [
+          -1.5222564935684204,
+          -1.3799999952316284,
+          0.0
+        ],
+        "max": [
+          1.5222564935684204,
+          1.3799999952316284,
+          3.455
+        ]
+      }
+    },
+    {
+      "part_index": 2003,
+      "mesh_name": "ENV_BLD_SHOP_01",
+      "slot": "building",
+      "kind": "environment",
+      "file": "meshes/environment/ENV_BLD_SHOP_01.glb",
+      "triangles": 418,
+      "vertices": 274,
+      "materials": [
+        "MAT_STONE",
+        "MAT_PLASTER",
+        "MAT_WOOD",
+        "MAT_STONE_LIGHT",
+        "MAT_IRON",
+        "MAT_AMBER",
+        "MAT_ROOF",
+        "MAT_ARCHER",
+        "MAT_WOOD_LIGHT"
+      ],
+      "bounds_m": {
+        "min": [
+          -1.8675259351730347,
+          -2.5,
+          0.0
+        ],
+        "max": [
+          1.8675259351730347,
+          1.5799999237060547,
+          3.7550000000000003
+        ]
+      }
+    },
+    {
+      "part_index": 2004,
+      "mesh_name": "ENV_BLD_WATCHTOWER_01",
+      "slot": "building",
+      "kind": "environment",
+      "file": "meshes/environment/ENV_BLD_WATCHTOWER_01.glb",
+      "triangles": 224,
+      "vertices": 150,
+      "materials": [
+        "MAT_STONE",
+        "MAT_WOOD",
+        "MAT_ROOF",
+        "MAT_WOOD_LIGHT"
+      ],
+      "bounds_m": {
+        "min": [
+          -1.2,
+          -1.3,
+          0.0
+        ],
+        "max": [
+          1.2,
+          1.2,
+          3.9
+        ]
+      }
+    },
+    {
+      "part_index": 2005,
+      "mesh_name": "ENV_BLD_RUIN_ARCH_01",
+      "slot": "building",
+      "kind": "environment",
+      "file": "meshes/environment/ENV_BLD_RUIN_ARCH_01.glb",
+      "triangles": 124,
+      "vertices": 76,
+      "materials": [
+        "MAT_STONE",
+        "MAT_STONE_LIGHT"
+      ],
+      "bounds_m": {
+        "min": [
+          -1.0090896534380869,
+          -0.39,
+          0.0
+        ],
+        "max": [
+          1.0090896534380869,
+          0.39,
+          2.7800000000000002
+        ]
+      }
+    },
+    {
+      "part_index": 2101,
+      "mesh_name": "ENV_PROP_FENCE_2M_01",
+      "slot": "prop",
+      "kind": "environment",
+      "file": "meshes/environment/ENV_PROP_FENCE_2M_01.glb",
+      "triangles": 84,
+      "vertices": 56,
+      "materials": [
+        "MAT_WOOD",
+        "MAT_WOOD_LIGHT"
+      ],
+      "bounds_m": {
+        "min": [
+          -1.04,
+          -0.055,
+          0.0
+        ],
+        "max": [
+          1.04,
+          0.055,
+          1.12
+        ]
+      }
+    },
+    {
+      "part_index": 2102,
+      "mesh_name": "ENV_PROP_GATE_2M_01",
+      "slot": "prop",
+      "kind": "environment",
+      "file": "meshes/environment/ENV_PROP_GATE_2M_01.glb",
+      "triangles": 60,
+      "vertices": 40,
+      "materials": [
+        "MAT_WOOD",
+        "MAT_WOOD_LIGHT"
+      ],
+      "bounds_m": {
+        "min": [
+          -1.1300000000000001,
+          -0.1,
+          0.0
+        ],
+        "max": [
+          1.1300000000000001,
+          0.1,
+          1.4
+        ]
+      }
+    },
+    {
+      "part_index": 2103,
+      "mesh_name": "ENV_PROP_CRATE_01",
+      "slot": "prop",
+      "kind": "environment",
+      "file": "meshes/environment/ENV_PROP_CRATE_01.glb",
+      "triangles": 84,
+      "vertices": 56,
+      "materials": [
+        "MAT_WOOD",
+        "MAT_WOOD_LIGHT"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.43,
+          -0.46000000834465027,
+          0.0
+        ],
+        "max": [
+          0.43,
+          0.46000000834465027,
+          0.8
+        ]
+      }
+    },
+    {
+      "part_index": 2104,
+      "mesh_name": "ENV_PROP_BARREL_01",
+      "slot": "prop",
+      "kind": "environment",
+      "file": "meshes/environment/ENV_PROP_BARREL_01.glb",
+      "triangles": 148,
+      "vertices": 80,
+      "materials": [
+        "MAT_WOOD_LIGHT",
+        "MAT_IRON"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.33286978070330375,
+          -0.35,
+          0
+        ],
+        "max": [
+          0.3328697807033037,
+          0.35,
+          0.72
+        ]
+      }
+    },
+    {
+      "part_index": 2105,
+      "mesh_name": "ENV_PROP_WELL_01",
+      "slot": "prop",
+      "kind": "environment",
+      "file": "meshes/environment/ENV_PROP_WELL_01.glb",
+      "triangles": 248,
+      "vertices": 156,
+      "materials": [
+        "MAT_STONE",
+        "MAT_WATER",
+        "MAT_WOOD",
+        "MAT_ROOF",
+        "MAT_WOOD_LIGHT",
+        "MAT_LINEN"
+      ],
+      "bounds_m": {
+        "min": [
+          -1.025,
+          -0.75,
+          0.0
+        ],
+        "max": [
+          1.025,
+          0.75,
+          2.4
+        ]
+      }
+    },
+    {
+      "part_index": 2106,
+      "mesh_name": "ENV_PROP_LANTERN_POST_01",
+      "slot": "prop",
+      "kind": "environment",
+      "file": "meshes/environment/ENV_PROP_LANTERN_POST_01.glb",
+      "triangles": 108,
+      "vertices": 70,
+      "materials": [
+        "MAT_WOOD",
+        "MAT_AMBER",
+        "MAT_IRON"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.06499999761581421,
+          -0.155,
+          0.0
+        ],
+        "max": [
+          0.62,
+          0.155,
+          2.0300000000000002
+        ]
+      }
+    },
+    {
+      "part_index": 2107,
+      "mesh_name": "ENV_PROP_SIGNPOST_01",
+      "slot": "prop",
+      "kind": "environment",
+      "file": "meshes/environment/ENV_PROP_SIGNPOST_01.glb",
+      "triangles": 44,
+      "vertices": 28,
+      "materials": [
+        "MAT_WOOD",
+        "MAT_WOOD_LIGHT"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.5800000000000001,
+          -0.065,
+          0.0
+        ],
+        "max": [
+          0.5900000000000001,
+          0.065,
+          1.7999999523162842
+        ]
+      }
+    },
+    {
+      "part_index": 2108,
+      "mesh_name": "ENV_PROP_BENCH_01",
+      "slot": "prop",
+      "kind": "environment",
+      "file": "meshes/environment/ENV_PROP_BENCH_01.glb",
+      "triangles": 60,
+      "vertices": 40,
+      "materials": [
+        "MAT_WOOD",
+        "MAT_WOOD_LIGHT"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.7,
+          -0.22,
+          0.0
+        ],
+        "max": [
+          0.7,
+          0.22,
+          0.525
+        ]
+      }
+    },
+    {
+      "part_index": 2201,
+      "mesh_name": "ENV_TREE_BROADLEAF_01",
+      "slot": "tree",
+      "kind": "environment",
+      "file": "meshes/environment/ENV_TREE_BROADLEAF_01.glb",
+      "triangles": 270,
+      "vertices": 149,
+      "materials": [
+        "MAT_WOOD",
+        "MAT_LEAF"
+      ],
+      "bounds_m": {
+        "min": [
+          -1.220877452161248,
+          -0.894936859266797,
+          -0.004062684718519449
+        ],
+        "max": [
+          1.1553393424851082,
+          0.6819322014754109,
+          3.7072
+        ]
+      }
+    },
+    {
+      "part_index": 2202,
+      "mesh_name": "ENV_TREE_PINE_01",
+      "slot": "tree",
+      "kind": "environment",
+      "file": "meshes/environment/ENV_TREE_PINE_01.glb",
+      "triangles": 120,
+      "vertices": 70,
+      "materials": [
+        "MAT_WOOD",
+        "MAT_LEAF"
+      ],
+      "bounds_m": {
+        "min": [
+          -1.02,
+          -0.9944264704254601,
+          -0.003468570299446583
+        ],
+        "max": [
+          0.9189882452604675,
+          0.9944264704254601,
+          4.1
+        ]
+      }
+    },
+    {
+      "part_index": 2203,
+      "mesh_name": "ENV_TREE_WEATHERED_01",
+      "slot": "tree",
+      "kind": "environment",
+      "file": "meshes/environment/ENV_TREE_WEATHERED_01.glb",
+      "triangles": 270,
+      "vertices": 149,
+      "materials": [
+        "MAT_WOOD",
+        "MAT_LEAF_DRY"
+      ],
+      "bounds_m": {
+        "min": [
+          -1.192721043389944,
+          -0.8872690623918656,
+          -0.005077064968645573
+        ],
+        "max": [
+          1.0906576525297438,
+          0.6992639563579104,
+          3.0982
+        ]
+      }
+    },
+    {
+      "part_index": 2204,
+      "mesh_name": "ENV_TREE_DEAD_01",
+      "slot": "tree",
+      "kind": "environment",
+      "file": "meshes/environment/ENV_TREE_DEAD_01.glb",
+      "triangles": 120,
+      "vertices": 74,
+      "materials": [
+        "MAT_WOOD"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.6160551905632019,
+          -0.16573776304721832,
+          -0.005198822356760502
+        ],
+        "max": [
+          0.6137661337852478,
+          0.16573776304721832,
+          2.7910966873168945
+        ]
+      }
+    },
+    {
+      "part_index": 2205,
+      "mesh_name": "ENV_TREE_STUMP_01",
+      "slot": "tree",
+      "kind": "environment",
+      "file": "meshes/environment/ENV_TREE_STUMP_01.glb",
+      "triangles": 128,
+      "vertices": 78,
+      "materials": [
+        "MAT_WOOD",
+        "MAT_WOOD_LIGHT"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.3201677203178406,
+          -0.370127409696579,
+          -0.010116161778569221
+        ],
+        "max": [
+          0.38713011145591736,
+          0.370127409696579,
+          0.49497076869010925
+        ]
+      }
+    },
+    {
+      "part_index": 2301,
+      "mesh_name": "ENV_BUSH_GREEN_01",
+      "slot": "bush",
+      "kind": "environment",
+      "file": "meshes/environment/ENV_BUSH_GREEN_01.glb",
+      "triangles": 132,
+      "vertices": 72,
+      "materials": [
+        "MAT_LEAF"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.5729625844966101,
+          -0.41845289967101124,
+          0.03799999999999992
+        ],
+        "max": [
+          0.5413239156161129,
+          0.3838421723811043,
+          0.778
+        ]
+      }
+    },
+    {
+      "part_index": 2302,
+      "mesh_name": "ENV_BUSH_DRY_01",
+      "slot": "bush",
+      "kind": "environment",
+      "file": "meshes/environment/ENV_BUSH_DRY_01.glb",
+      "triangles": 132,
+      "vertices": 72,
+      "materials": [
+        "MAT_LEAF_DRY"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.5732380087902699,
+          -0.42969078979674635,
+          0.03799999999999992
+        ],
+        "max": [
+          0.5547175997210345,
+          0.3974082519460075,
+          0.778
+        ]
+      }
+    },
+    {
+      "part_index": 2311,
+      "mesh_name": "ENV_GRASS_GREEN_01",
+      "slot": "grass",
+      "kind": "environment",
+      "file": "meshes/environment/ENV_GRASS_GREEN_01.glb",
+      "triangles": 22,
+      "vertices": 55,
+      "materials": [
+        "MAT_GRASS"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.24634432089179792,
+          -0.17934077058435013,
+          0
+        ],
+        "max": [
+          0.20251640811721078,
+          0.1702454368451919,
+          0.335
+        ]
+      }
+    },
+    {
+      "part_index": 2312,
+      "mesh_name": "ENV_GRASS_DRY_01",
+      "slot": "grass",
+      "kind": "environment",
+      "file": "meshes/environment/ENV_GRASS_DRY_01.glb",
+      "triangles": 22,
+      "vertices": 55,
+      "materials": [
+        "MAT_LEAF_DRY"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.24634432089179792,
+          -0.17934077058435013,
+          0
+        ],
+        "max": [
+          0.20251640811721078,
+          0.1702454368451919,
+          0.335
+        ]
+      }
+    },
+    {
+      "part_index": 2401,
+      "mesh_name": "ENV_ROCK_SMALL_01",
+      "slot": "rock",
+      "kind": "environment",
+      "file": "meshes/environment/ENV_ROCK_SMALL_01.glb",
+      "triangles": 66,
+      "vertices": 35,
+      "materials": [
+        "MAT_STONE"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.3803633226626791,
+          -0.24449645583691232,
+          0.0
+        ],
+        "max": [
+          0.25431931040957195,
+          0.2429675002539995,
+          0.4149999999999999
+        ]
+      }
+    },
+    {
+      "part_index": 2402,
+      "mesh_name": "ENV_ROCK_MEDIUM_01",
+      "slot": "rock",
+      "kind": "environment",
+      "file": "meshes/environment/ENV_ROCK_MEDIUM_01.glb",
+      "triangles": 66,
+      "vertices": 35,
+      "materials": [
+        "MAT_STONE"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.6644760825433624,
+          -0.4612148181554234,
+          0.0
+        ],
+        "max": [
+          0.6281827476302827,
+          0.5137130940264002,
+          0.8299999999999998
+        ]
+      }
+    },
+    {
+      "part_index": 2403,
+      "mesh_name": "ENV_ROCK_LARGE_01",
+      "slot": "rock",
+      "kind": "environment",
+      "file": "meshes/environment/ENV_ROCK_LARGE_01.glb",
+      "triangles": 66,
+      "vertices": 35,
+      "materials": [
+        "MAT_STONE"
+      ],
+      "bounds_m": {
+        "min": [
+          -1.062232878743996,
+          -0.8530112280645848,
+          0.0
+        ],
+        "max": [
+          1.0668522533067135,
+          0.7068734314263331,
+          1.5603999999999996
+        ]
+      }
+    },
+    {
+      "part_index": 2404,
+      "mesh_name": "ENV_ROCK_WALL_2M_01",
+      "slot": "rock",
+      "kind": "environment",
+      "file": "meshes/environment/ENV_ROCK_WALL_2M_01.glb",
+      "triangles": 120,
+      "vertices": 80,
+      "materials": [
+        "MAT_STONE",
+        "MAT_STONE_LIGHT"
+      ],
+      "bounds_m": {
+        "min": [
+          -1.0,
+          -0.23,
+          0.0
+        ],
+        "max": [
+          1.0,
+          0.23,
+          0.795
+        ]
+      }
+    },
+    {
+      "part_index": 2109,
+      "mesh_name": "ENV_PROP_FALLEN_LOG_01",
+      "slot": "prop",
+      "kind": "environment",
+      "file": "meshes/environment/ENV_PROP_FALLEN_LOG_01.glb",
+      "triangles": 84,
+      "vertices": 48,
+      "materials": [
+        "MAT_WOOD",
+        "MAT_WOOD_LIGHT"
+      ],
+      "bounds_m": {
+        "min": [
+          -0.9100000262260437,
+          -0.1899999976158142,
+          0.0
+        ],
+        "max": [
+          0.9100000262260437,
+          0.1899999976158142,
+          0.3799999952316284
+        ]
+      }
+    }
+  ]
+}

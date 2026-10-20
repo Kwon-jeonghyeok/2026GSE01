@@ -1,6 +1,7 @@
-﻿#include "stdafx.h"
+#include "stdafx.h"
 #include "Game.h"
 #include "GameActors.h"
+#include "GameUI.h"
 #include <algorithm>
 #include <cmath>
 #include <queue>
@@ -11,23 +12,13 @@ namespace ash
 {
     namespace
     {
-        const Color Ink(.79f, .81f, .75f), Gold(.88f, .69f, .36f), Muted(.46f, .55f, .54f);
+        const Color Gold(.88f, .69f, .36f);
 
         std::string Number(std::uint64_t n)
         {
             return std::to_string(n);
         }
 
-        std::string Nature(const Traits& t)
-        {
-            if (t.kindness > 0 && t.kindness >= t.courage && t.kindness >= t.curiosity)
-                return "COMPASSIONATE";
-            if (t.courage > 0 && t.courage >= t.curiosity)
-                return "DEFIANT";
-            if (t.curiosity > 0)
-                return "RESTLESS EXPLORER";
-            return "UNWRITTEN";
-        }
     } // namespace
 
     Point Game::Project(const Position& p, const Renderer& r, float z) const
@@ -216,7 +207,7 @@ namespace ash
         r.Rect(p.x - 20, p.y - 57, 40, 3, Color(.15f, .12f, .13f));
         r.Rect(p.x - 20, p.y - 57, 40 * e.hp / maxHP, 3, Color(.8f, .3f, .3f));
         if (e.boss)
-            r.Text(p.x - 56, p.y - 79, "HOLLOW WARDEN", Color(.95f, .5f, .38f));
+            r.Text(p.x - 56, p.y - 79, "공허의 파수꾼", Color(.95f, .5f, .38f));
         enemyAttackAnim_ = oldAttack;
         enemyHurtAnim_ = oldHurt;
         enemyFacingSide_ = oldFacing;
@@ -224,161 +215,142 @@ namespace ash
 
     void Game::DrawFarmingHUD(Renderer& r)
     {
-        const Color gold(.88f, .69f, .36f), ink(.8f, .83f, .8f);
-        r.Rect(24, 103, 510, 97, Color(.04f, .06f, .07f, .94f));
-        r.Text(38, 124, "LEVEL 1 / THE ASHEN APPROACH", gold);
-        std::ostringstream stats;
-        stats << "LV " << farming_.level << "   XP " << farming_.xp << "/" << NextXP()
-              << "   WAND +" << farming_.weapon << "   SHARDS " << farming_.shards;
-        r.Text(38, 145, stats.str(), ink);
-        std::ostringstream combat;
-        combat << "DMG " << ProjectileDamage() << "   CD " << std::fixed << std::setprecision(2)
-               << FireCooldown() << "s   RANGE 8   AUTO " << (autoFire_ ? "ON" : "OFF");
-        r.Text(38, 165, combat.str(), ink);
-        r.Rect(38, 179, 475, 4, Color(.16f, .22f, .22f));
-        r.Rect(38, 179, 475.f * farming_.xp / NextXP(), 4, Color(.35f, .7f, 1.f));
-        std::string objective;
-        if (farming_.cleared)
-            objective = "COMPLETE - Boss defeated. Free exploration continues.";
-        else if (farming_.level < 5)
-            objective = "Reach level 5 to awaken the boss at the world center. [N] New game";
-        else
-            objective = "The Warden is hunting you without a distance limit. [N] New game";
-        r.Text(28, float(r.Height() - 23), objective, gold);
+        ui::Panel(r, 20, 20, 302, 151);
+        r.Polygon({{42, 38}, {58, 54}, {42, 70}, {26, 54}}, ui::Gold());
+        ui::Center(r, 42, 60, std::to_string(farming_.level), Color(.08f, .1f, .1f));
+        r.Text(72, 48, "잔광의 여행자", ui::Ink(), true);
+        r.Text(72,
+               72,
+               "생명 " + std::to_string(hp_) + " / " + std::to_string(MaxHealth()),
+               ui::Muted());
+        ui::Bar(r, 36, 82, 270, 17, float(hp_) / MaxHealth(), Color(.62f, .22f, .19f));
+        ui::Bar(r, 36, 106, 270, 7, float(farming_.xp) / NextXP(), Color(.38f, .63f, .61f));
+        r.Text(36,
+               135,
+               "경험 " + std::to_string(farming_.xp) + " / " + std::to_string(NextXP()) +
+                   "   지팡이 +" + std::to_string(farming_.weapon),
+               ui::Ink());
+        r.Text(36,
+               157,
+               "공격 " + std::to_string(ProjectileDamage()) + "   자동 공격 " +
+                   (autoFire_ ? "켜짐" : "꺼짐"),
+               ui::Muted());
         if (farming_.bossSpawned && !farming_.cleared)
-        {
-            for (const auto& eHandle : farming_.enemies)
-            {
-                const auto& e = *eHandle;
-                if (e.boss && e.hp > 0)
+            for (const auto& enemy : farming_.enemies)
+                if (enemy->boss && enemy->hp > 0)
                 {
-                    Point q = Project(e.pos, r);
-                    if (q.x < 0 || q.x > r.Width() || q.y < 90 || q.y > r.Height() - 100)
-                    {
-                        q.x = std::max(560.f, std::min(float(r.Width() - 150), q.x));
-                        q.y = std::max(225.f, std::min(float(r.Height() - 130), q.y));
-                        r.Text(q.x - 30, q.y, "BOSS APPROACHING", Color(1, .4f, .3f));
-                    }
-                    r.Rect(28, 210, 300, 5, Color(.2f, .13f, .13f));
-                    r.Rect(28, 210, 300.f * e.hp / 450.f, 5, Color(.8f, .25f, .28f));
+                    const float x = r.Width() * .5f - 150;
+                    ui::Panel(r, x, 108, 300, 57);
+                    ui::Center(r, x + 150, 132, "공허의 파수꾼", Color(.94f, .54f, .43f));
+                    ui::Bar(r, x + 16, 142, 268, 9, enemy->hp / 450.f, Color(.64f, .19f, .22f));
                 }
-            }
-        }
         if (levelFlash_ > 0)
-            r.Text(float(r.Width() / 2 - 45), 230, "LEVEL UP", Color(1, .85f, .45f), true);
+            ui::Center(r, r.Width() * .5f, 200, "새로운 힘을 얻었습니다", ui::Gold(), true);
     }
 
     void Game::DrawHUD(Renderer& r)
-    { // Letterbox-like panels retain a quiet, readable field of play.
-        r.Rect(0, 0, float(r.Width()), 90, Color(.045f, .065f, .073f, .95f));
-        r.Text(28, 33, "ASH / AFTERLIGHT", Gold, true);
-        r.Text(28, 56, "ONE LIFE ENDS. ANOTHER BEGINS.", Muted);
-        r.Rect(28, 68, 160, 5, Color(.22f, .24f, .23f));
-        r.Rect(28, 68, 160.f * hp_ / MaxHealth(), 5, Color(.68f, .39f, .30f));
-        r.Text(214,
-               73,
-               "VITALITY " + std::to_string(hp_) + "/" + std::to_string(MaxHealth()) +
-                   "   EMBERS " + std::to_string(relics_),
-               Ink);
-        r.Text(float(r.Width() - 325),
-               32,
-               "LIFE " + Number(nextId_) + "  /  ECHOES " + Number(npcs_.size()),
-               Gold);
-        r.Text(float(r.Width() - 325),
-               54,
-               "REGION " + std::to_string(player_.cx) + ", " + std::to_string(player_.cy),
-               Muted);
-        std::ostringstream effectStatus;
-        effectStatus << (r.HasHDR() ? (r.Effects().enabled ? "HDR ON" : "HDR OFF")
-                                    : "HDR UNAVAILABLE")
-                     << "  EXP " << std::fixed << std::setprecision(2) << r.Effects().exposure
-                     << "  F1-F5 / [ ]";
-        r.Text(float(r.Width() - 325), 76, effectStatus.str(), Muted);
-        float bottom = float(r.Height() - 96);
-        r.Rect(0, bottom, float(r.Width()), 96, Color(.045f, .065f, .073f, .96f));
-        r.Text(28, bottom + 25, message_, Gold);
-        r.Text(28,
-               bottom + 49,
-               "WASD Move   T Auto-fire   SPACE Fire   E Interact   U Upgrade   J Journal   P Save",
-               Ink);
-        r.Text(28, bottom + 73, "", Muted);
-        // Discovery overview: each cell represents one loaded chunk, not a finite world boundary.
-        float mx = float(r.Width() - 130), my = 110;
-        r.Rect(mx - 12, my - 10, 120, 132, Color(.04f, .06f, .07f, .88f));
-        for (int y = -2; y <= 2; ++y)
-            for (int x = -2; x <= 2; ++x)
-            {
-                Color c = visited_.count({player_.cx + x, player_.cy + y})
-                              ? Color(.38f, .43f, .37f)
-                              : Color(.16f, .22f, .21f);
-                if (x == 0 && y == 0)
-                    c = Gold;
-                r.Rect(mx + (x + 2) * 18, my + (y + 2) * 18, 15, 15, c);
-            }
-        r.Text(mx, my + 108, "LOCAL REGION", Muted);
+    {
         DrawFarmingHUD(r);
-        if (journal_)
-        {
-            r.Rect(26, 110, 430, 230, Color(.04f, .06f, .07f, .96f));
-            r.Text(46, 143, "THE LIFE YOU ARE WRITING", Gold, true);
-            r.Text(46, 177, "Kindness: " + std::to_string(traits_.kindness), Ink);
-            r.Text(46, 201, "Defiance: " + std::to_string(traits_.courage), Ink);
-            r.Text(46, 225, "Curiosity: " + std::to_string(traits_.curiosity), Ink);
-            r.Text(46,
-                   255,
-                   "Regions found: " + Number(visited_.size()) +
-                       "   Shades defeated: " + std::to_string(kills_),
-                   Muted);
-            r.Text(46, 283, "At death, these tendencies become one new echo.", Gold);
-            r.Text(46, 311, "J / ESC: close", Muted);
-        }
-        if (dialogOpen_ && talking_ >= 0)
-        {
-            float top = float(r.Height() - 282), width = float(r.Width() - 64);
-            r.Rect(32, top, width, 176, Color(.055f, .075f, .083f, .98f));
-            const auto& n = *npcs_[talking_];
-            r.Text(52, top + 29, "ECHO " + Number(n.id) + " / " + Nature(n.traits), Gold, true);
-            // Word-wrap to the available panel width using the bitmap font's conservative advance.
-            std::istringstream words(speech_);
-            std::string word, line;
-            float yy = top + 57;
-            size_t columns = static_cast<size_t>(std::max(20.f, (width - 40) / 7.f));
-            while (words >> word)
+        const float mapX = float(r.Width() - 206);
+        ui::Panel(r, mapX, 20, 186, 216);
+        ui::Center(r, mapX + 93, 47, "주변의 땅 [M]", ui::Gold());
+        for (int y = -3; y <= 3; ++y)
+            for (int x = -3; x <= 3; ++x)
             {
-                if (line.size() + word.size() + 1 > columns)
-                {
-                    r.Text(52, yy, line, Ink);
-                    yy += 19;
-                    line.clear();
-                }
-                if (!line.empty())
-                    line += ' ';
-                line += word;
+                DrawMapRegion(r,
+                              {player_.cx + x, player_.cy + y},
+                              mapX + 31 + (x + 3) * 18,
+                              64 + (y + 3) * 18,
+                              17);
             }
-            if (!line.empty())
-                r.Text(52, yy, line, Ink);
-            r.Text(52,
-                   top + 133,
-                   "1: Ask about memory   2: Ask for a rumor   3: Share an ember   E / ESC: leave",
-                   Gold);
-            r.Text(
-                52,
-                top + 156,
-                "Local dialogue prototype | Memories and trust persist | AI service not connected",
-                Muted);
+        ui::Center(r,
+                   mapX + 93,
+                   212,
+                   std::to_string(player_.cx) + " · " + std::to_string(player_.cy),
+                   ui::Muted());
+        const float titleX = (322 + mapX) * .5f;
+        ui::Center(r, titleX, 44, "재와 잔광", ui::Gold(), true);
+        const std::string objective =
+            farming_.cleared     ? "파수꾼이 쓰러졌습니다. 당신의 여정은 계속됩니다."
+            : farming_.level < 5 ? "5레벨에 도달해 잠든 파수꾼을 깨우세요."
+                                 : "파수꾼이 당신의 흔적을 쫓고 있습니다.";
+        ui::Center(r, titleX, 73, r.FitText(objective, mapX - 350), ui::Muted());
+
+        const float bottom = float(r.Height() - 124);
+        ui::Panel(r, 20, bottom, float(r.Width() - 40), 104);
+        const auto notices = r.WrapText(message_, float(r.Width() - 78));
+        for (size_t i = 0; i < notices.size() && i < 2; ++i)
+            r.Text(38, bottom + 25 + float(i) * 22, notices[i], ui::Gold());
+        const char* keys[] = {
+            "WASD 이동", "SPACE 발사", "E 상호작용", "U 강화", "J 기록", "P 저장"};
+        const float keyWidth = (r.Width() - 88.f) / 6;
+        for (int i = 0; i < 6; ++i)
+            ui::Choice(r, 36 + i * (keyWidth + 3), bottom + 58, keyWidth, keys[i]);
+        DrawSocietyHUD(r);
+        if (dialogOpen_ && talking_ >= 0 && talking_ < static_cast<int>(npcs_.size()))
+        {
+            r.Rect(0, 0, float(r.Width()), float(r.Height()), Color(0, 0, 0, .46f));
+            const float width = std::min(900.f, float(r.Width() - 64)),
+                        x = (r.Width() - width) * .5f;
+            const float top = float(r.Height() - 452);
+            ui::Panel(r, x, top, width, 320);
+            const auto& n = *npcs_[talking_];
+            r.Text(x + 24,
+                   top + 38,
+                   std::string(n.social.native ? "주민 " : "잔향 ") + Number(n.id) + " · " +
+                       RoleName(n.social.role) + " · " + TendencyName(n.social.preference) +
+                       " 성향",
+                   ui::Gold(),
+                   true);
+            const auto relation = n.social.relations.find(0);
+            const int trust = relation == n.social.relations.end() ? 0 : relation->second;
+            r.Text(x + 24,
+                   top + 68,
+                   "레벨 " + std::to_string(n.social.level) + " · " + ActionName(n.social.action) +
+                       "   생명 " + std::to_string(n.social.health) + "   허기 " +
+                       std::to_string(int(n.social.hunger)) + "   관계 " + std::to_string(trust),
+                   ui::Muted());
+            r.Rect(x + 24, top + 82, width - 48, 1, Color(.25f, .3f, .26f));
+            const auto lines = r.WrapText(speech_, width - 56);
+            for (size_t i = 0; i < lines.size() && i < 3; ++i)
+                r.Text(x + 28,
+                       top + 115 + float(i) * 24,
+                       i == 2 && lines.size() > 3 ? r.FitText(lines[i] + " ...", width - 56)
+                                                  : lines[i],
+                       ui::Ink());
+            r.Text(x + 24,
+                   top + 194,
+                   "식량 " + std::to_string(n.social.inventory.food) + "개 · 동전 " +
+                       std::to_string(n.social.inventory.coins) + "개     식량 1개 = 동전 1개",
+                   ui::Muted());
+            const char* choices[] = {"1 기억을 묻는다",
+                                     "2 소식을 묻는다",
+                                     "3 불씨를 나눈다",
+                                     "4 식량을 산다",
+                                     "5 식량을 판다",
+                                     "SPACE 공격 (대화 밖)",
+                                     "7 식량을 빼앗는다",
+                                     "E / ESC 대화 끝내기"};
+            const float cell = (width - 64) / 4;
+            for (int i = 0; i < 8; ++i)
+                ui::Choice(r,
+                           x + 20 + (i % 4) * (cell + 8),
+                           top + 214 + (i / 4) * 43,
+                           cell,
+                           choices[i],
+                           i == 6);
         }
+        DrawWorldMap(r);
         if (newGamePrompt_)
         {
-            r.Rect(0, 0, float(r.Width()), float(r.Height()), Color(0, 0, 0, .65f));
-            float x = float(r.Width() / 2 - 260), y = float(r.Height() / 2 - 65);
-            r.Rect(x, y, 520, 130, Color(.06f, .08f, .09f));
-            r.Text(x + 24, y + 34, "START A NEW WORLD?", Gold, true);
-            r.Text(x + 24,
-                   y + 65,
-                   "Level, items and NPCs reset. Current save will be backed up.",
-                   Ink);
-            r.Text(x + 24, y + 98, "Y: New game    N / ESC: Continue current world", Gold);
+            r.Rect(0, 0, float(r.Width()), float(r.Height()), Color(0, 0, 0, .7f));
+            float x = r.Width() * .5f - 280, y = r.Height() * .5f - 112;
+            ui::Panel(r, x, y, 560, 224);
+            ui::Center(r, x + 280, y + 46, "새로운 세계를 시작할까요?", ui::Gold(), true);
+            r.Text(x + 28, y + 88, "성장과 소지품, 주민과 생애 기록이 초기화됩니다.", ui::Ink());
+            r.Text(x + 28, y + 115, "현재 저장 파일은 백업으로 남습니다.", ui::Muted());
+            ui::Choice(r, x + 28, y + 158, 235, "Y 새로운 세계로", true);
+            ui::Choice(r, x + 277, y + 158, 255, "N / ESC 여정 계속하기");
         }
     }
-
 } // namespace ash

@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -89,6 +89,7 @@
       <WarningLevel>Level3</WarningLevel>
       <Optimization>Disabled</Optimization>
       <PreprocessorDefinitions>NOMINMAX;WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <SDLCheck>true</SDLCheck>
     </ClCompile>
     <Link>
@@ -104,6 +105,7 @@
       <WarningLevel>Level3</WarningLevel>
       <Optimization>Disabled</Optimization>
       <PreprocessorDefinitions>NOMINMAX;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <SDLCheck>true</SDLCheck>
     </ClCompile>
     <Link>
@@ -121,6 +123,7 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <PreprocessorDefinitions>NOMINMAX;WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <SDLCheck>true</SDLCheck>
     </ClCompile>
     <Link>
@@ -140,6 +143,7 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <PreprocessorDefinitions>NOMINMAX;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <SDLCheck>true</SDLCheck>
     </ClCompile>
     <Link>
@@ -155,16 +159,33 @@
     <Text Include="..\..\PROTOTYPE_README.txt" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="MonitoringServer.h" />
+    <ClInclude Include="FontRenderer.h" />
+    <ClInclude Include="GameUI.h" />
+    <ClInclude Include="Society.h" />
     <ClInclude Include="Renderer.h" />
     <ClInclude Include="Game.h" />
     <ClInclude Include="Actor.h" />
     <ClInclude Include="SceneGraph.h" />
+    <ClInclude Include="BehaviorTree.h" />
     <ClInclude Include="GameActors.h" />
 
     <ClInclude Include="stdafx.h" />
     <ClInclude Include="targetver.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="FontRenderer.cpp" />
+    <ClCompile Include="GameMonitoring.cpp"></ClCompile>
+    <ClCompile Include="MonitoringServer.cpp"></ClCompile>
+    <ClCompile Include="GameSettlements.cpp" />
+    <ClCompile Include="GameSettlementPersistence.cpp" />
+    <ClCompile Include="GameCitizenGoals.cpp" />
+    <ClCompile Include="GameWorldMap.cpp" />
+    <ClCompile Include="GameSociety.cpp" />
+    <ClCompile Include="GameSocialTrade.cpp" />
+    <ClCompile Include="GameSocialAI.cpp" />
+    <ClCompile Include="GameSocialPersistence.cpp" />
+    <ClCompile Include="GameSocialPresentation.cpp" />
     <ClCompile Include="Renderer.cpp" />
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="SceneGraph.cpp" />
@@ -185,7 +206,12 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <None Include="Shaders\Text.vs" />
+    <None Include="Shaders\Text.fs" />
     <None Include="Shaders\Fullscreen.vs" />
+    <None Include="Shaders\Batch.vs" />
+    <None Include="Shaders\Instanced.vs" />
+    <None Include="Shaders\Instanced.fs" />
     <None Include="Shaders\Scene.vs" />
     <None Include="Shaders\Filter.fs" />
     <None Include="Shaders\Composite.fs" />
@@ -203,6 +229,16 @@
   </ItemGroup>
   <Target Name="CopyRuntimeShaders" AfterTargets="Build">
     <Copy SourceFiles="@(RuntimeShader)" DestinationFolder="$(OutDir)Shaders" SkipUnchangedFiles="true" />
+  </Target>
+  <ItemGroup>
+    <None Include="Monitor\index.html" />
+  </ItemGroup>
+  <ItemGroup>
+    <UpToDateCheckInput Include="$(ProjectDir)Monitor\index.html" />
+    <UpToDateCheckOutput Include="$(OutDir)Monitor\index.html" />
+  </ItemGroup>
+  <Target Name="CopyMonitoringDashboard" AfterTargets="Build">
+    <Copy SourceFiles="$(ProjectDir)Monitor\index.html" DestinationFolder="$(OutDir)Monitor" SkipUnchangedFiles="true" />
   </Target>
 </Project>
 

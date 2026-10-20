@@ -1,0 +1,178 @@
+{
+  "schema_version": 1,
+  "scope": "Model assets and declarative examples only. No game integration.",
+  "pose": "A pose, arms 43 degrees below horizontal",
+  "adult_height_m": 1.8,
+  "head_height_m": 0.225,
+  "proportion": "8 heads, anatomical crown excludes hair and helmet",
+  "body_slots": [
+    "head",
+    "torso",
+    "arms",
+    "hands",
+    "legs",
+    "feet",
+    "hair",
+    "back",
+    "weapon_r",
+    "weapon_l"
+  ],
+  "selection_rule": "Exactly one part per occupied slot. 0 means empty. A garment replaces the base part of its slot; never overlay the base torso/arms/legs.",
+  "common_fit": "Shared U garments support FemaleFit morph (0=M, 1=F). Same hand, neck and foot attachment positions.",
+  "constraints": [
+    {
+      "if": {
+        "legs": 702
+      },
+      "require": {
+        "torso": 504
+      }
+    },
+    {
+      "if": {
+        "torso": 504
+      },
+      "require": {
+        "legs": 702
+      }
+    },
+    {
+      "if": {
+        "hair": 403
+      },
+      "forbid_hair": [
+        401,
+        402
+      ]
+    }
+  ],
+  "pairing": {
+    "501": 601,
+    "502": 602,
+    "503": 603,
+    "504": 604,
+    "505": 605
+  },
+  "sockets_blender_m": {
+    "hand_r": [
+      0.67,
+      -0.047,
+      1.052
+    ],
+    "hand_l": [
+      -0.67,
+      -0.047,
+      1.052
+    ],
+    "back": [
+      0,
+      0.16,
+      1.35
+    ]
+  },
+  "attachment_rule": "All supplied NPC files already use the common ground origin. Assemble with identity transforms. Socket offsets are descriptive; do not add them again.",
+  "gltf_sockets_m": {
+    "hand_r": [
+      0.67,
+      1.052,
+      0.047
+    ],
+    "hand_l": [
+      -0.67,
+      1.052,
+      0.047
+    ],
+    "back": [
+      0,
+      1.35,
+      -0.16
+    ]
+  },
+  "palette_variants": {
+    "skin": [
+      [
+        0.69,
+        0.46,
+        0.32
+      ],
+      [
+        0.49,
+        0.29,
+        0.19
+      ],
+      [
+        0.3,
+        0.16,
+        0.1
+      ]
+    ],
+    "hair": [
+      [
+        0.065,
+        0.044,
+        0.029
+      ],
+      [
+        0.17,
+        0.085,
+        0.039
+      ],
+      [
+        0.41,
+        0.37,
+        0.29
+      ]
+    ],
+    "cloth": [
+      [
+        0.2,
+        0.25,
+        0.24
+      ],
+      [
+        0.26,
+        0.3,
+        0.32
+      ],
+      [
+        0.19,
+        0.27,
+        0.17
+      ],
+      [
+        0.18,
+        0.17,
+        0.29
+      ],
+      [
+        0.28,
+        0.16,
+        0.15
+      ]
+    ]
+  },
+  "palette_rule": "Values are linear RGB tint targets for later material overrides. Preset indices are metadata examples, not baked per-instance colors.",
+  "rigging": "Static meshes only. No armature, skin weights or animation. Rigging and pose deformation require a later task.",
+  "topology": "Flat shaded triangles, material color, no image textures or UV unwrap.",
+  "stable_ids": "part_index persists across catalog reorder and file renaming; npc_id examples are not runtime entity IDs.",
+  "morph_rule": {
+    "target": "FemaleFit",
+    "male_weight": 0,
+    "female_weight": 1,
+    "parts": [
+      501,
+      502,
+      503,
+      504,
+      505,
+      601,
+      602,
+      603,
+      604,
+      605,
+      701,
+      702
+    ],
+    "fallback": "Bake selected morph in a later task if the runtime cannot deform morph targets."
+  }
+}

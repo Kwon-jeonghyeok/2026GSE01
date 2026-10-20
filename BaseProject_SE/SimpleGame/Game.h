@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include <cstdint>
 #include <map>
 #include <set>
@@ -10,6 +10,7 @@
 #include "SceneGraph.h"
 #include "GameActors.h"
 #include <array>
+#include <fstream>
 
 namespace ash
 {
@@ -36,6 +37,7 @@ namespace ash
     {
         NPCActor npc;
         int relics = 0;
+        int relationship = 0;
         std::string topic;
     };
 
@@ -69,6 +71,10 @@ namespace ash
         void KeyUp(unsigned char key);
         void ClearInput();
         bool Save();
+        std::string MonitoringJSON(std::uint64_t sequence,
+                                   double fps,
+                                   double frameMs,
+                                   std::uint64_t drawCalls) const;
 
         SceneGraph& Scene()
         {
@@ -90,6 +96,78 @@ namespace ash
         std::map<Key, ActorId> chunkActors_;
         std::set<ActorId> dynamicActorIds_;
         std::map<ActorId, ActorId> telegraphActors_;
+        SocietyState society_;
+        int socialJournalPage_ = 0;
+        bool migrateSave_ = false;
+        std::shared_ptr<std::ofstream> socialLog_;
+        std::wstring socialLogBase_;
+        unsigned socialLogPart_ = 0;
+        std::uint64_t socialDecisions_ = 0, socialPaths_ = 0;
+        double socialCpuMs_ = 0, socialReportTime_ = 0;
+        void InitializeSociety();
+        bool IsVillage(Key key) const;
+        static std::array<Key, 7> VillageCenters();
+        Key VillageKey(Key chunk) const;
+        Key NearestVillage(const Position& from) const;
+        Position HousePosition(Key village, int slot, bool door = false) const;
+        int FreeHouse(Key village, std::uint64_t ignore = 0) const;
+        void InitializeSettlements();
+        void RefreshVillage(Key village);
+        void FlushVillageChanges();
+        std::set<Key> dirtyVillages_;
+        bool InterVillageRoad(Coord x, Coord y) const;
+        void UpdateSettlementNetwork(double dt);
+        unsigned journeyPlansThisFrame_ = 0;
+        bool UpdateCitizenJourney(NPCActor& npc, double dt);
+        bool TryStartMigration(NPCActor& npc);
+        bool BuildJourneyPath(NPCActor& npc, const Position& destination);
+        VillageReport ObserveVillage(Key key) const;
+        void ReceiveReports(NPCActor& npc, const std::map<Key, VillageReport>& reports);
+        void DeliverReports(Key village,
+                            const std::map<Key, VillageReport>& reports,
+                            const char* source);
+        void SaveSettlements(std::ostream& out) const;
+        bool LoadSettlements(std::istream& in,
+                             SocietyState& state,
+                             std::vector<std::shared_ptr<NPCActor>>& people);
+        std::string VillageName(Key key) const;
+        void PopulateVillage(Key key);
+        Position VillageHome(const Position& from) const;
+        void DrawWorldMap(Renderer& renderer);
+        void DrawMapRegion(Renderer& renderer, Key key, float x, float y, float size);
+        std::map<Key, Chunk> mapTerrainCache_;
+        bool RestoreWalkablePosition(Position& position);
+        bool mapOpen_ = false;
+        Key mapCenter_{};
+        int mapRadius_ = 12;
+        void UpdateSociety(double dt);
+        void UpdateCitizen(NPCActor& npc, double dt);
+        bool PursueCitizenGoal(NPCActor& npc);
+        void GainCitizenExperience(NPCActor& npc, int amount);
+        int VillageLevel(Key key) const;
+        void MoveCitizen(NPCActor& npc, double dt);
+        void SetSocialAction(NPCActor& npc, SocialAction action);
+        NPCActor* Citizen(std::uint64_t id);
+        void SocialEventLog(const std::string& text,
+                            std::uint64_t actor,
+                            std::uint64_t target,
+                            const Position& pos);
+        void WriteSocialLog(const std::string& text);
+        void EvaluateLife(const char* event, std::uint64_t target, const Position& pos);
+        void CreateSuccessor();
+        void CitizenAction(int action);
+        void AttackCitizen(NPCActor& npc, int damage);
+        bool TradeFood(NPCActor* buyer, NPCActor* seller);
+        void ChangeRelation(NPCActor& npc, std::uint64_t other, int delta);
+        void DamageCitizen(NPCActor& npc,
+                           std::uint64_t attacker,
+                           int damage,
+                           const char* cause = "assault");
+        void DrawSocietyHUD(Renderer& r);
+        void SaveSociety(std::ostream& s) const;
+        bool LoadSociety(std::istream& s,
+                         SocietyState& state,
+                         std::vector<std::shared_ptr<NPCActor>>& people);
         bool diedThisFrame_ = false;
         std::array<int, 625> flowDistance_{};
         void SyncScene();
@@ -132,10 +210,10 @@ namespace ash
         void SpawnRegion(Key key);
         static void RepairConnectivity(Chunk& chunk);
         void UpdateFarming(double dt);
-        void FireProjectile();
+        void FireProjectile(bool manual = false);
         void UpgradeWeapon();
         void GainXP(int amount);
-        void Defeat(EnemyActor& enemy);
+        void Defeat(EnemyActor& enemy, bool playerCredit = true);
         void DrawFarmingHUD(Renderer& r);
         void DrawFarmingEnemy(Renderer& r, const EnemyActor& enemy);
         bool ClearShot(const Position& from, const Position& to) const;

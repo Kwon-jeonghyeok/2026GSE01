@@ -1,4 +1,4 @@
-﻿#include "stdafx.h"
+#include "stdafx.h"
 #include "Game.h"
 #include "GameActors.h"
 #include <algorithm>
@@ -8,6 +8,7 @@ namespace ash
 {
     void Game::SyncScene()
     {
+        FlushVillageChanges();
         if (!terrainRoot_)
         {
             auto group = [&](const char* name)
@@ -58,7 +59,9 @@ namespace ash
                     const auto h =
                         Hash(entry.first.first * Side + x, entry.first.second * Side + y);
                     floor->shade = float(h % 9) * .004f;
-                    floor->road = x == 7 || x == 8 || y == 7 || y == 8;
+                    floor->road = x == 7 || x == 8 || y == 7 || y == 8 ||
+                                  InterVillageRoad(entry.first.first * Side + x,
+                                                   entry.first.second * Side + y);
                     floor->grass = floor->tile == 0 && h % 7 == 0 && !floor->road;
                     ActorId tileId = scene_.Add(floor, parent);
                     if (floor->tile == 1)
@@ -79,18 +82,24 @@ namespace ash
             altar->pos.y = 6.5;
             altar->variant = int(Hash(entry.first.first, entry.first.second) % 3);
             scene_.Add(altar, parent);
-            if (entry.first == Key{0, 0})
-            {
-                for (int i = 0; i < 2; ++i)
+            if (IsVillage(entry.first))
+                for (const auto& npc : npcs_)
                 {
+                    const auto& social = npc->social;
+                    if (social.health <= 0 || social.house < 0)
+                        continue;
+                    const Position home =
+                        HousePosition(VillageKey({social.home.cx, social.home.cy}), social.house);
+                    if (Key{home.cx, home.cy} != entry.first)
+                        continue;
                     auto house = std::make_shared<EnvironmentActor>();
-                    house->name = "House";
+                    house->name = "Home " + std::to_string(npc->id);
                     house->kind = EnvironmentKind::House;
-                    house->pos.x = i ? 11 : 5;
-                    house->pos.y = i ? 4 : 5;
+                    house->owner = npc->id;
+                    house->pos.x = home.x;
+                    house->pos.y = home.y;
                     scene_.Add(house, parent);
                 }
-            }
         }
         std::set<ActorId> wanted;
         auto registerActor =
@@ -101,7 +110,8 @@ namespace ash
             wanted.insert(scene_.Add(actor, entityRoot_));
         };
         for (const auto& npc : npcs_)
-            registerActor(npc, ActorPhase::Passive, "Echo");
+            if (npc->social.health > 0)
+                registerActor(npc, ActorPhase::Passive, npc->social.native ? "Resident" : "Echo");
         for (const auto& enemy : farming_.enemies)
         {
             if (enemy->hp <= 0)
@@ -167,7 +177,14 @@ namespace ash
         else if (kind == EnvironmentKind::Tree)
             game.Tree(r, q, variant);
         else if (kind == EnvironmentKind::House)
+        {
             game.House(r, q);
+            if (std::hypot(game.DX(world, game.player_), game.DY(world, game.player_)) < 5)
+                r.Text(q.x - 30,
+                       q.y - 102,
+                       "주민 " + std::to_string(owner) + "의 집",
+                       Color(.9f, .8f, .6f));
+        }
         else
         {
             const int kind = variant;

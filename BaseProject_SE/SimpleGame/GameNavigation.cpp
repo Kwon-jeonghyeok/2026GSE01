@@ -1,4 +1,4 @@
-﻿#include "stdafx.h"
+#include "stdafx.h"
 #include "Game.h"
 #include "GameActors.h"
 #include <algorithm>
@@ -60,6 +60,31 @@ namespace ash
 
     void Game::PursueBoss(EnemyActor& enemy, double dt)
     {
+        // Keep a waypoint until its center is reached. Re-selecting at the border
+        // used to alternate between the exit center and the next chunk every frame.
+        auto advance = [&]()
+        {
+            const double x = DX(enemy.navigationTarget, enemy.pos);
+            const double y = DY(enemy.navigationTarget, enemy.pos);
+            const double length = std::hypot(x, y);
+            const double step = std::min(length, 3.8 * std::max(0.0, dt));
+            if (length > .000001)
+            {
+                enemy.pos.x += x / length * step;
+                enemy.pos.y += y / length * step;
+                Normalize(enemy.pos);
+                const double face = (x - y) / length;
+                if (std::abs(face) > .1)
+                    enemy.facing = face < 0 ? -1.f : 1.f;
+            }
+            if (length <= step + .000001)
+                enemy.hasNavigationTarget = false;
+        };
+        if (enemy.hasNavigationTarget)
+        {
+            advance();
+            return;
+        }
         // Navigate one chunk at a time, including unloaded chunks. No aggro/leash distance.
         Key key = {enemy.pos.cx, enemy.pos.cy};
         const auto loaded = chunks_.find(key);
@@ -144,17 +169,12 @@ namespace ash
             else
                 target = player_;
         }
-        double x = DX(target, enemy.pos), y = DY(target, enemy.pos), len = std::hypot(x, y);
-        if (len > .001)
-        {
-            double step = std::min(len, 3.8 * dt);
-            enemy.pos.x += x / len * step;
-            enemy.pos.y += y / len * step;
-            Normalize(enemy.pos);
-            double face = x - y;
-            if (std::abs(face) > .05)
-                enemy.facing = face < 0 ? -1.f : 1.f;
-        }
+        if (distances[start] < 0)
+            return;
+        Normalize(target);
+        enemy.navigationTarget = target;
+        enemy.hasNavigationTarget = true;
+        advance();
     }
 
     void Game::BuildFlowField()

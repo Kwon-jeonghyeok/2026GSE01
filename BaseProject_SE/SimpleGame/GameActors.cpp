@@ -1,6 +1,8 @@
-﻿#include "stdafx.h"
+#include "stdafx.h"
 #include "Game.h"
 #include "GameActors.h"
+#include "GameUI.h"
+#include "BehaviorTree.h"
 #include <algorithm>
 #include <cmath>
 #include <queue>
@@ -35,12 +37,12 @@ namespace ash
                 vx /= len;
                 vy /= len;
                 Position p = player_;
-                p.x += vx * dt * 3.3;
+                p.x += vx * dt * SocietyConfig::PlayerSpeed;
                 Normalize(p);
                 if (std::abs(p.cx) < 1000000000000LL && Tile(p) == 0)
                     player_ = p;
                 p = player_;
-                p.y += vy * dt * 3.3;
+                p.y += vy * dt * SocietyConfig::PlayerSpeed;
                 Normalize(p);
                 if (std::abs(p.cy) < 1000000000000LL && Tile(p) == 0)
                     player_ = p;
@@ -79,6 +81,20 @@ namespace ash
                 shot.remaining = 0;
                 break;
             }
+            if (shot.manual)
+                for (auto& npc : game.npcs_)
+                {
+                    if (npc->social.health <= 0 || !game.scene_.IsActive(npc->Id()))
+                        continue;
+                    if (std::hypot(game.DX(npc->pos, shot.pos), game.DY(npc->pos, shot.pos)) < .48)
+                    {
+                        shot.remaining = 0;
+                        game.AttackCitizen(*npc, shot.damage);
+                        break;
+                    }
+                }
+            if (shot.remaining <= 0)
+                break;
             for (auto& enemy : game.farming_.enemies)
             {
                 auto& e = *enemy;
@@ -108,6 +124,13 @@ namespace ash
     {
         if (game.diedThisFrame_)
             return;
+        if (game.RestoreWalkablePosition(pos))
+            hasNavigationTarget = false;
+        if (boss)
+        {
+            UpdateBoss(game, dt);
+            return;
+        }
         auto& e = *this;
         const int radius = 12, width = 25, center = radius * width + radius;
         const int* distance = game.flowDistance_.data();
@@ -162,12 +185,6 @@ namespace ash
                 e.facing = face < 0 ? -1.f : 1.f;
             return;
         }
-        if (e.boss)
-        {
-            if (d > 1.1)
-                game.PursueBoss(e, dt);
-            return;
-        }
         if (d > 1.1 && e.hurt <= 0)
         {
             int x = int(std::floor(game.DX(e.pos, game.player_) + game.player_.x -
@@ -199,6 +216,69 @@ namespace ash
                     e.pos = p;
             }
         }
+    }
+
+    void EnemyActor::UpdateBoss(Game& game, double dt)
+    {
+        if (hp <= 0)
+            return;
+        hurt = std::max(0.0, hurt - dt);
+        cooldown = std::max(0.0, cooldown - dt);
+        const double distance = std::hypot(game.DX(pos, game.player_), game.DY(pos, game.player_));
+        constexpr double attackRange = 5.0;
+
+        // Finish a committed attack, including recovery, before checking chase range.
+        // Selector: Sequence(attacking or in range, attack or wait), otherwise chase.
+        BehaviorSelector(
+            [&]()
+            {
+                return BehaviorSequence(
+                    [&]()
+                    {
+                        return attack > 0 || distance <= attackRange ? BehaviorStatus::Success
+                                                                     : BehaviorStatus::Failure;
+                    },
+                    [&]()
+                    {
+                        hasNavigationTarget = false;
+                        if (attack > 0)
+                        {
+                            attack = std::max(0.0, attack - dt);
+                            if (pending && attack <= .45)
+                            {
+                                pending = false;
+                                if (std::hypot(game.DX(aim, game.player_),
+                                               game.DY(aim, game.player_)) < 2.6 &&
+                                    game.hurtAnim_ <= 0)
+                                {
+                                    game.hp_ -= 28;
+                                    game.hurtAnim_ = .38;
+                                    game.interactAnim_ = 0;
+                                    if (game.hp_ <= 0)
+                                        game.Die();
+                                }
+                            }
+                        }
+                        else if (cooldown <= 0)
+                        {
+                            attack = 1.45;
+                            cooldown = 2.0;
+                            pending = true;
+                            aim = game.player_;
+                            const double face =
+                                game.DX(game.player_, pos) - game.DY(game.player_, pos);
+                            if (std::abs(face) > .05)
+                                facing = face < 0 ? -1.f : 1.f;
+                        }
+                        return BehaviorStatus::Running;
+                    });
+            },
+            [&]()
+            {
+                // This branch runs only after the previous attack has fully completed.
+                game.PursueBoss(*this, dt);
+                return BehaviorStatus::Running;
+            });
     }
 
     void LootActor::Update(Game& game, double dt)
@@ -236,8 +316,24 @@ namespace ash
     void NPCActor::Draw(Game& game, Renderer& r, const Position& world) const
     {
         Point q = game.Project(world, r);
-        game.Person(r, q, Color(.32f, .43f, .47f), false);
-        r.Text(q.x - 22, q.y - 53, "ECHO " + std::to_string(id), Color(.88f, .69f, .36f));
+        const bool hostile = social.role == SocialRole::Raider || social.role == SocialRole::Outlaw;
+        game.Person(r,
+                    q,
+                    hostile                            ? Color(.55f, .27f, .25f)
+                    : social.role == SocialRole::Guard ? Color(.38f, .45f, .65f)
+                                                       : Color(.32f, .43f, .47f),
+                    false);
+        ui::Center(r,
+                   q.x,
+                   q.y - 76,
+                   std::string(RoleName(social.role)) + " · " + ActionName(social.action),
+                   Color(.7f, .8f, .7f));
+        ui::Center(r,
+                   q.x,
+                   q.y - 54,
+                   (social.native ? "주민 " : "잔향 ") + std::to_string(id) + " · " +
+                       std::to_string(social.level) + "레벨",
+                   ui::Gold());
     }
 
     void EnemyActor::Draw(Game& game, Renderer& r, const Position& world) const

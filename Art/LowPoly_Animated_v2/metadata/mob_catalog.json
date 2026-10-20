@@ -1,0 +1,307 @@
+{
+  "schema_version": 2,
+  "mobs": [
+    {
+      "mob_id": "WOLF",
+      "display_name": "늑대",
+      "locomotion": "quadruped",
+      "run_gait": "gallop",
+      "rig_name": "RIG_MOB_WOLF",
+      "bone_count": 23,
+      "file": "mobs/MOB_WOLF_RIGGED.glb",
+      "parts": [
+        {
+          "mesh_name": "MOB_WOLF_SKIN_01",
+          "part_index": 3001,
+          "triangles": 1644
+        }
+      ],
+      "clip_count": 17,
+      "animations": [
+        "WOLF__Idle",
+        "WOLF__Walk",
+        "WOLF__Run",
+        "WOLF__Walk_Turn_L",
+        "WOLF__Walk_Turn_R",
+        "WOLF__Run_Turn_L",
+        "WOLF__Run_Turn_R",
+        "WOLF__Turn_L_45",
+        "WOLF__Turn_R_45",
+        "WOLF__Turn_L_90",
+        "WOLF__Turn_R_90",
+        "WOLF__Turn_L_180",
+        "WOLF__Turn_R_180",
+        "WOLF__Jump_Start",
+        "WOLF__Jump_Air",
+        "WOLF__Jump_Land",
+        "WOLF__Jump_Full"
+      ]
+    },
+    {
+      "mob_id": "BOAR",
+      "display_name": "멧돼지",
+      "locomotion": "quadruped",
+      "run_gait": "trot",
+      "rig_name": "RIG_MOB_BOAR",
+      "bone_count": 23,
+      "file": "mobs/MOB_BOAR_RIGGED.glb",
+      "parts": [
+        {
+          "mesh_name": "MOB_BOAR_SKIN_01",
+          "part_index": 3002,
+          "triangles": 1808
+        }
+      ],
+      "clip_count": 17,
+      "animations": [
+        "BOAR__Idle",
+        "BOAR__Walk",
+        "BOAR__Run",
+        "BOAR__Walk_Turn_L",
+        "BOAR__Walk_Turn_R",
+        "BOAR__Run_Turn_L",
+        "BOAR__Run_Turn_R",
+        "BOAR__Turn_L_45",
+        "BOAR__Turn_R_45",
+        "BOAR__Turn_L_90",
+        "BOAR__Turn_R_90",
+        "BOAR__Turn_L_180",
+        "BOAR__Turn_R_180",
+        "BOAR__Jump_Start",
+        "BOAR__Jump_Air",
+        "BOAR__Jump_Land",
+        "BOAR__Jump_Full"
+      ]
+    },
+    {
+      "mob_id": "BEAR",
+      "display_name": "곰",
+      "locomotion": "quadruped",
+      "run_gait": "bound",
+      "rig_name": "RIG_MOB_BEAR",
+      "bone_count": 23,
+      "file": "mobs/MOB_BEAR_RIGGED.glb",
+      "parts": [
+        {
+          "mesh_name": "MOB_BEAR_SKIN_01",
+          "part_index": 3003,
+          "triangles": 1724
+        }
+      ],
+      "clip_count": 17,
+      "animations": [
+        "BEAR__Idle",
+        "BEAR__Walk",
+        "BEAR__Run",
+        "BEAR__Walk_Turn_L",
+        "BEAR__Walk_Turn_R",
+        "BEAR__Run_Turn_L",
+        "BEAR__Run_Turn_R",
+        "BEAR__Turn_L_45",
+        "BEAR__Turn_R_45",
+        "BEAR__Turn_L_90",
+        "BEAR__Turn_R_90",
+        "BEAR__Turn_L_180",
+        "BEAR__Turn_R_180",
+        "BEAR__Jump_Start",
+        "BEAR__Jump_Air",
+        "BEAR__Jump_Land",
+        "BEAR__Jump_Full"
+      ]
+    },
+    {
+      "mob_id": "DEER",
+      "display_name": "사슴",
+      "locomotion": "quadruped",
+      "run_gait": "gallop",
+      "rig_name": "RIG_MOB_DEER",
+      "bone_count": 23,
+      "file": "mobs/MOB_DEER_RIGGED.glb",
+      "parts": [
+        {
+          "mesh_name": "MOB_DEER_SKIN_01",
+          "part_index": 3004,
+          "triangles": 1868
+        }
+      ],
+      "clip_count": 17,
+      "animations": [
+        "DEER__Idle",
+        "DEER__Walk",
+        "DEER__Run",
+        "DEER__Walk_Turn_L",
+        "DEER__Walk_Turn_R",
+        "DEER__Run_Turn_L",
+        "DEER__Run_Turn_R",
+        "DEER__Turn_L_45",
+        "DEER__Turn_R_45",
+        "DEER__Turn_L_90",
+        "DEER__Turn_R_90",
+        "DEER__Turn_L_180",
+        "DEER__Turn_R_180",
+        "DEER__Jump_Start",
+        "DEER__Jump_Air",
+        "DEER__Jump_Land",
+        "DEER__Jump_Full"
+      ]
+    },
+    {
+      "mob_id": "GOAT",
+      "display_name": "산양",
+      "locomotion": "quadruped",
+      "run_gait": "bound",
+      "rig_name": "RIG_MOB_GOAT",
+      "bone_count": 23,
+      "file": "mobs/MOB_GOAT_RIGGED.glb",
+      "parts": [
+        {
+          "mesh_name": "MOB_GOAT_SKIN_01",
+          "part_index": 3005,
+          "triangles": 1772
+        }
+      ],
+      "clip_count": 17,
+      "animations": [
+        "GOAT__Idle",
+        "GOAT__Walk",
+        "GOAT__Run",
+        "GOAT__Walk_Turn_L",
+        "GOAT__Walk_Turn_R",
+        "GOAT__Run_Turn_L",
+        "GOAT__Run_Turn_R",
+        "GOAT__Turn_L_45",
+        "GOAT__Turn_R_45",
+        "GOAT__Turn_L_90",
+        "GOAT__Turn_R_90",
+        "GOAT__Turn_L_180",
+        "GOAT__Turn_R_180",
+        "GOAT__Jump_Start",
+        "GOAT__Jump_Air",
+        "GOAT__Jump_Land",
+        "GOAT__Jump_Full"
+      ]
+    },
+    {
+      "mob_id": "GOBLIN",
+      "display_name": "고블린",
+      "locomotion": "biped",
+      "run_gait": "biped_run",
+      "rig_name": "RIG_MOB_GOBLIN",
+      "bone_count": 28,
+      "file": "mobs/MOB_GOBLIN_RIGGED.glb",
+      "parts": [
+        {
+          "mesh_name": "MOB_GOBLIN_BODY_01",
+          "part_index": 3011,
+          "triangles": 488
+        },
+        {
+          "mesh_name": "MOB_GOBLIN_HEAD_01",
+          "part_index": 3012,
+          "triangles": 200
+        },
+        {
+          "mesh_name": "MOB_GOBLIN_CLUB_01",
+          "part_index": 3013,
+          "triangles": 88
+        }
+      ],
+      "clip_count": 17,
+      "animations": [
+        "GOBLIN__Idle",
+        "GOBLIN__Walk",
+        "GOBLIN__Run",
+        "GOBLIN__Walk_Turn_L",
+        "GOBLIN__Walk_Turn_R",
+        "GOBLIN__Run_Turn_L",
+        "GOBLIN__Run_Turn_R",
+        "GOBLIN__Turn_L_45",
+        "GOBLIN__Turn_R_45",
+        "GOBLIN__Turn_L_90",
+        "GOBLIN__Turn_R_90",
+        "GOBLIN__Turn_L_180",
+        "GOBLIN__Turn_R_180",
+        "GOBLIN__Jump_Start",
+        "GOBLIN__Jump_Air",
+        "GOBLIN__Jump_Land",
+        "GOBLIN__Jump_Full"
+      ]
+    },
+    {
+      "mob_id": "BOSS_MAGE",
+      "display_name": "보스 마법사",
+      "locomotion": "biped",
+      "run_gait": "biped_run",
+      "rig_name": "RIG_MOB_BOSS_MAGE",
+      "bone_count": 28,
+      "file": "mobs/MOB_BOSS_MAGE_RIGGED.glb",
+      "parts": [
+        {
+          "mesh_name": "MOB_BOSS_MAGE_HEAD_01",
+          "part_index": 3101,
+          "triangles": 256
+        },
+        {
+          "mesh_name": "MOB_BOSS_MAGE_TORSO_01",
+          "part_index": 3102,
+          "triangles": 202
+        },
+        {
+          "mesh_name": "MOB_BOSS_MAGE_ARMS_01",
+          "part_index": 3103,
+          "triangles": 168
+        },
+        {
+          "mesh_name": "MOB_BOSS_MAGE_HANDS_01",
+          "part_index": 3104,
+          "triangles": 160
+        },
+        {
+          "mesh_name": "MOB_BOSS_MAGE_LEGS_01",
+          "part_index": 3105,
+          "triangles": 112
+        },
+        {
+          "mesh_name": "MOB_BOSS_MAGE_FEET_01",
+          "part_index": 3106,
+          "triangles": 176
+        },
+        {
+          "mesh_name": "MOB_BOSS_MAGE_BACK_01",
+          "part_index": 3107,
+          "triangles": 20
+        },
+        {
+          "mesh_name": "MOB_BOSS_MAGE_WEAPON_R_01",
+          "part_index": 3108,
+          "triangles": 100
+        },
+        {
+          "mesh_name": "MOB_BOSS_MAGE_CROWN_01",
+          "part_index": 3109,
+          "triangles": 252
+        }
+      ],
+      "clip_count": 17,
+      "animations": [
+        "BOSS_MAGE__Idle",
+        "BOSS_MAGE__Walk",
+        "BOSS_MAGE__Run",
+        "BOSS_MAGE__Walk_Turn_L",
+        "BOSS_MAGE__Walk_Turn_R",
+        "BOSS_MAGE__Run_Turn_L",
+        "BOSS_MAGE__Run_Turn_R",
+        "BOSS_MAGE__Turn_L_45",
+        "BOSS_MAGE__Turn_R_45",
+        "BOSS_MAGE__Turn_L_90",
+        "BOSS_MAGE__Turn_R_90",
+        "BOSS_MAGE__Turn_L_180",
+        "BOSS_MAGE__Turn_R_180",
+        "BOSS_MAGE__Jump_Start",
+        "BOSS_MAGE__Jump_Air",
+        "BOSS_MAGE__Jump_Land",
+        "BOSS_MAGE__Jump_Full"
+      ]
+    }
+  ]
+}

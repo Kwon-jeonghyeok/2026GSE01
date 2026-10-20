@@ -1,4 +1,4 @@
-﻿#include "stdafx.h"
+#include "stdafx.h"
 #include "Game.h"
 #include <algorithm>
 #include <cmath>
@@ -26,9 +26,12 @@ namespace ash
             p.cy = key.second;
             p.x = cell % Side + .5;
             p.y = cell / Side + .5;
+            if (IsVillage(key))
+                continue;
             if (it->second.tiles[cell] != 0 || std::hypot(DX(p, player_), DY(p, player_)) < 4.5)
                 continue;
             EnemyActor e;
+            e.worldId = (std::uint64_t(1) << 63) | society_.nextMonster++;
             e.pos = p;
             e.aim = p;
             farming_.enemies.push_back(std::make_shared<EnemyActor>(e));
@@ -40,7 +43,9 @@ namespace ash
     {
         shotCooldown_ = std::max(0.0, shotCooldown_ - dt);
         levelFlash_ = std::max(0.0, levelFlash_ - dt);
-        if (autoFire_)
+        if (keys_[' '])
+            FireProjectile(true);
+        else if (autoFire_)
             FireProjectile();
         SyncScene();
         scene_.Update(*this, ActorPhase::ProjectileActor, dt);
@@ -54,6 +59,7 @@ namespace ash
         if (!farming_.bossSpawned && farming_.level >= 5)
         {
             EnemyActor boss;
+            boss.worldId = (std::uint64_t(1) << 63) | society_.nextMonster++;
             boss.boss = true;
             boss.hp = 450;
             boss.pos.cx = 0;
@@ -62,7 +68,7 @@ namespace ash
             boss.aim = boss.pos;
             farming_.enemies.push_back(std::make_shared<EnemyActor>(boss));
             farming_.bossSpawned = true;
-            message_ = "The Hollow Warden awakens at the world center (0, 0) and is hunting you!";
+            message_ = "중앙 지역 (0, 0)에서 공허의 파수꾼이 깨어났습니다. 당신을 쫓아옵니다!";
             Save();
         }
     }

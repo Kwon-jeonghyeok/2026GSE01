@@ -1,4 +1,4 @@
-﻿#include "stdafx.h"
+#include "stdafx.h"
 #include "Game.h"
 #include "GameActors.h"
 #include <algorithm>
@@ -40,7 +40,8 @@ namespace ash
             ++farming_.level;
             hp_ = std::min(MaxHealth(), hp_ + 12);
             levelFlash_ = 1.4;
-            message_ = "Level up! Damage, fire rate, max health and pickup reach improved.";
+            message_ =
+                "레벨이 올랐습니다! 공격력, 공격 속도, 최대 생명과 습득 범위가 증가했습니다.";
         }
         if (farming_.level == 30)
             farming_.xp = 0;
@@ -52,37 +53,37 @@ namespace ash
             return;
         if (farming_.weapon >= 10)
         {
-            message_ = "Ember wand is fully upgraded.";
+            message_ = "지팡이를 더 이상 강화할 수 없습니다.";
             return;
         }
         const auto altar = Landmark({player_.cx, player_.cy});
         if (std::hypot(DX(altar, player_), DY(altar, player_)) > 2.5)
         {
-            message_ = "Find an amber altar, then press U to forge your wand.";
+            message_ = "빛나는 제단에 다가가 [U]를 눌러 지팡이를 강화하세요.";
             return;
         }
         int cost = 4 + farming_.weapon * 3;
         if (farming_.shards < cost)
         {
-            message_ = "Need " + std::to_string(cost) +
-                       " iron shards. Defeat shades and collect their drops.";
+            message_ = "필요한 강화 조각: " + std::to_string(cost) +
+                       "개. 그림자를 처치하고 전리품을 모으세요.";
             return;
         }
         farming_.shards -= cost;
         ++farming_.weapon;
         interactAnim_ = .8;
         FaceToward(altar);
-        message_ = "Wand upgraded: more damage and a shorter projectile cooldown.";
+        message_ = "지팡이를 강화했습니다. 공격력이 오르고 발사 대기 시간이 줄었습니다.";
         Save();
     }
 
-    void Game::FireProjectile()
+    void Game::FireProjectile(bool manual)
     {
         if (playerActor_ && !scene_.IsActive(playerActor_->Id()))
             return;
         if (shotCooldown_ > 0 || interactAnim_ > 0 || hurtAnim_ > 0 || dialogOpen_ || journal_)
             return;
-        const EnemyActor* target = nullptr;
+        const Position* target = nullptr;
         double nearest = 8.0;
         for (const auto& eHandle : farming_.enemies)
         {
@@ -94,26 +95,46 @@ namespace ash
             if (d < nearest && ClearShot(player_, e.pos))
             {
                 nearest = d;
-                target = &e;
+                target = &e.pos;
             }
         }
+        if (manual)
+            for (const auto& npc : npcs_)
+            {
+                if (npc->social.health <= 0 || !chunks_.count({npc->pos.cx, npc->pos.cy}) ||
+                    (npc->Id() && !scene_.IsActive(npc->Id())))
+                    continue;
+                const double distance = std::hypot(DX(npc->pos, player_), DY(npc->pos, player_));
+                if (distance < nearest && ClearShot(player_, npc->pos))
+                {
+                    nearest = distance;
+                    target = &npc->pos;
+                }
+            }
         if (!target || nearest < .001)
             return;
-        FaceToward(target->pos);
+        FaceToward(*target);
         ProjectileActor shot;
         shot.pos = player_;
-        shot.vx = DX(target->pos, player_) / nearest * 12;
-        shot.vy = DY(target->pos, player_) / nearest * 12;
+        shot.vx = DX(*target, player_) / nearest * 12;
+        shot.vy = DY(*target, player_) / nearest * 12;
         shot.damage = ProjectileDamage();
+        shot.manual = manual;
         projectiles_.push_back(std::make_shared<ProjectileActor>(shot));
         shotCooldown_ = FireCooldown();
         attackFlash_ = .42;
         attackPending_ = false;
     }
 
-    void Game::Defeat(EnemyActor& e)
+    void Game::Defeat(EnemyActor& e, bool playerCredit)
     {
+        if (e.defeatRecorded)
+            return;
+        e.defeatRecorded = true;
         e.hp = 0;
+        if (!playerCredit)
+            return;
+        EvaluateLife("kill", e.worldId, e.pos);
         ++kills_;
         if (traits_.courage < 1000000)
             ++traits_.courage;
@@ -138,8 +159,7 @@ namespace ash
         if (e.boss)
         {
             farming_.cleared = true;
-            message_ = "LEVEL 1 COMPLETE - The Hollow Warden falls. Collect your rewards and keep "
-                       "exploring.";
+            message_ = "공허의 파수꾼을 쓰러뜨렸습니다. 보상을 거두고 새로운 땅으로 향하세요.";
         }
     }
 } // namespace ash

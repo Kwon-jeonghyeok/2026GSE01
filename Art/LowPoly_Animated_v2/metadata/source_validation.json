@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "editable_source_reopened": true,
+  "skinned_meshes": 48,
+  "unique_rigs": 8,
+  "actions": 136,
+  "pose_samples": 96,
+  "max_foot_trajectory_error_m": 8.921117504004437e-07,
+  "checks": [
+    "Canonical mesh names match catalog",
+    "All 48 meshes have armatures and normalized weights",
+    "All 136 actions present",
+    "Evaluated bone poses agree with stored foot trajectories"
+  ]
+}

@@ -1,0 +1,462 @@
+{
+  "schema_version": 2,
+  "none_index": 0,
+  "parts": [
+    {
+      "part_index": 101,
+      "mesh_name": "NPC_HEAD_M_01",
+      "rig_id": "NPC",
+      "slot": "head",
+      "file": "npc/parts/NPC_HEAD_M_01.glb",
+      "triangles": 256,
+      "morph_targets": []
+    },
+    {
+      "part_index": 102,
+      "mesh_name": "NPC_BODY_M_TORSO_01",
+      "rig_id": "NPC",
+      "slot": "torso",
+      "file": "npc/parts/NPC_BODY_M_TORSO_01.glb",
+      "triangles": 92,
+      "morph_targets": []
+    },
+    {
+      "part_index": 103,
+      "mesh_name": "NPC_BODY_M_ARMS_01",
+      "rig_id": "NPC",
+      "slot": "arms",
+      "file": "npc/parts/NPC_BODY_M_ARMS_01.glb",
+      "triangles": 112,
+      "morph_targets": []
+    },
+    {
+      "part_index": 104,
+      "mesh_name": "NPC_BODY_M_HANDS_01",
+      "rig_id": "NPC",
+      "slot": "hands",
+      "file": "npc/parts/NPC_BODY_M_HANDS_01.glb",
+      "triangles": 160,
+      "morph_targets": []
+    },
+    {
+      "part_index": 105,
+      "mesh_name": "NPC_BODY_M_LEGS_01",
+      "rig_id": "NPC",
+      "slot": "legs",
+      "file": "npc/parts/NPC_BODY_M_LEGS_01.glb",
+      "triangles": 120,
+      "morph_targets": []
+    },
+    {
+      "part_index": 201,
+      "mesh_name": "NPC_HEAD_F_01",
+      "rig_id": "NPC",
+      "slot": "head",
+      "file": "npc/parts/NPC_HEAD_F_01.glb",
+      "triangles": 256,
+      "morph_targets": []
+    },
+    {
+      "part_index": 202,
+      "mesh_name": "NPC_BODY_F_TORSO_01",
+      "rig_id": "NPC",
+      "slot": "torso",
+      "file": "npc/parts/NPC_BODY_F_TORSO_01.glb",
+      "triangles": 92,
+      "morph_targets": []
+    },
+    {
+      "part_index": 203,
+      "mesh_name": "NPC_BODY_F_ARMS_01",
+      "rig_id": "NPC",
+      "slot": "arms",
+      "file": "npc/parts/NPC_BODY_F_ARMS_01.glb",
+      "triangles": 112,
+      "morph_targets": []
+    },
+    {
+      "part_index": 204,
+      "mesh_name": "NPC_BODY_F_HANDS_01",
+      "rig_id": "NPC",
+      "slot": "hands",
+      "file": "npc/parts/NPC_BODY_F_HANDS_01.glb",
+      "triangles": 160,
+      "morph_targets": []
+    },
+    {
+      "part_index": 205,
+      "mesh_name": "NPC_BODY_F_LEGS_01",
+      "rig_id": "NPC",
+      "slot": "legs",
+      "file": "npc/parts/NPC_BODY_F_LEGS_01.glb",
+      "triangles": 120,
+      "morph_targets": []
+    },
+    {
+      "part_index": 301,
+      "mesh_name": "NPC_FEET_U_BOOTS_01",
+      "rig_id": "NPC",
+      "slot": "feet",
+      "file": "npc/parts/NPC_FEET_U_BOOTS_01.glb",
+      "triangles": 176,
+      "morph_targets": []
+    },
+    {
+      "part_index": 401,
+      "mesh_name": "NPC_HAIR_U_SHORT_01",
+      "rig_id": "NPC",
+      "slot": "hair",
+      "file": "npc/parts/NPC_HAIR_U_SHORT_01.glb",
+      "triangles": 90,
+      "morph_targets": []
+    },
+    {
+      "part_index": 402,
+      "mesh_name": "NPC_HAIR_U_LONG_01",
+      "rig_id": "NPC",
+      "slot": "hair",
+      "file": "npc/parts/NPC_HAIR_U_LONG_01.glb",
+      "triangles": 166,
+      "morph_targets": []
+    },
+    {
+      "part_index": 501,
+      "mesh_name": "NPC_TORSO_U_CIVILIAN_01",
+      "rig_id": "NPC",
+      "slot": "torso",
+      "file": "npc/parts/NPC_TORSO_U_CIVILIAN_01.glb",
+      "triangles": 134,
+      "morph_targets": [
+        "FemaleFit"
+      ]
+    },
+    {
+      "part_index": 601,
+      "mesh_name": "NPC_ARMS_U_CIVILIAN_01",
+      "rig_id": "NPC",
+      "slot": "arms",
+      "file": "npc/parts/NPC_ARMS_U_CIVILIAN_01.glb",
+      "triangles": 168,
+      "morph_targets": [
+        "FemaleFit"
+      ]
+    },
+    {
+      "part_index": 502,
+      "mesh_name": "NPC_TORSO_U_ARMOR_01",
+      "rig_id": "NPC",
+      "slot": "torso",
+      "file": "npc/parts/NPC_TORSO_U_ARMOR_01.glb",
+      "triangles": 248,
+      "morph_targets": [
+        "FemaleFit"
+      ]
+    },
+    {
+      "part_index": 602,
+      "mesh_name": "NPC_ARMS_U_ARMOR_01",
+      "rig_id": "NPC",
+      "slot": "arms",
+      "file": "npc/parts/NPC_ARMS_U_ARMOR_01.glb",
+      "triangles": 168,
+      "morph_targets": [
+        "FemaleFit"
+      ]
+    },
+    {
+      "part_index": 503,
+      "mesh_name": "NPC_TORSO_U_ARCHER_01",
+      "rig_id": "NPC",
+      "slot": "torso",
+      "file": "npc/parts/NPC_TORSO_U_ARCHER_01.glb",
+      "triangles": 182,
+      "morph_targets": [
+        "FemaleFit"
+      ]
+    },
+    {
+      "part_index": 603,
+      "mesh_name": "NPC_ARMS_U_ARCHER_01",
+      "rig_id": "NPC",
+      "slot": "arms",
+      "file": "npc/parts/NPC_ARMS_U_ARCHER_01.glb",
+      "triangles": 168,
+      "morph_targets": [
+        "FemaleFit"
+      ]
+    },
+    {
+      "part_index": 504,
+      "mesh_name": "NPC_TORSO_U_MAGE_01",
+      "rig_id": "NPC",
+      "slot": "torso",
+      "file": "npc/parts/NPC_TORSO_U_MAGE_01.glb",
+      "triangles": 202,
+      "morph_targets": [
+        "FemaleFit"
+      ]
+    },
+    {
+      "part_index": 604,
+      "mesh_name": "NPC_ARMS_U_MAGE_01",
+      "rig_id": "NPC",
+      "slot": "arms",
+      "file": "npc/parts/NPC_ARMS_U_MAGE_01.glb",
+      "triangles": 168,
+      "morph_targets": [
+        "FemaleFit"
+      ]
+    },
+    {
+      "part_index": 505,
+      "mesh_name": "NPC_TORSO_U_SWORDSMAN_01",
+      "rig_id": "NPC",
+      "slot": "torso",
+      "file": "npc/parts/NPC_TORSO_U_SWORDSMAN_01.glb",
+      "triangles": 158,
+      "morph_targets": [
+        "FemaleFit"
+      ]
+    },
+    {
+      "part_index": 605,
+      "mesh_name": "NPC_ARMS_U_SWORDSMAN_01",
+      "rig_id": "NPC",
+      "slot": "arms",
+      "file": "npc/parts/NPC_ARMS_U_SWORDSMAN_01.glb",
+      "triangles": 168,
+      "morph_targets": [
+        "FemaleFit"
+      ]
+    },
+    {
+      "part_index": 701,
+      "mesh_name": "NPC_LEGS_U_TROUSERS_01",
+      "rig_id": "NPC",
+      "slot": "legs",
+      "file": "npc/parts/NPC_LEGS_U_TROUSERS_01.glb",
+      "triangles": 120,
+      "morph_targets": [
+        "FemaleFit"
+      ]
+    },
+    {
+      "part_index": 702,
+      "mesh_name": "NPC_LEGS_U_MAGE_ROBE_01",
+      "rig_id": "NPC",
+      "slot": "legs",
+      "file": "npc/parts/NPC_LEGS_U_MAGE_ROBE_01.glb",
+      "triangles": 112,
+      "morph_targets": [
+        "FemaleFit"
+      ]
+    },
+    {
+      "part_index": 801,
+      "mesh_name": "NPC_BACK_U_CLOAK_01",
+      "rig_id": "NPC",
+      "slot": "back",
+      "file": "npc/parts/NPC_BACK_U_CLOAK_01.glb",
+      "triangles": 20,
+      "morph_targets": []
+    },
+    {
+      "part_index": 802,
+      "mesh_name": "NPC_BACK_U_QUIVER_01",
+      "rig_id": "NPC",
+      "slot": "back",
+      "file": "npc/parts/NPC_BACK_U_QUIVER_01.glb",
+      "triangles": 172,
+      "morph_targets": []
+    },
+    {
+      "part_index": 901,
+      "mesh_name": "NPC_WEAPON_U_SWORD_01",
+      "rig_id": "NPC",
+      "slot": "weapon_r",
+      "file": "npc/parts/NPC_WEAPON_U_SWORD_01.glb",
+      "triangles": 51,
+      "morph_targets": []
+    },
+    {
+      "part_index": 902,
+      "mesh_name": "NPC_WEAPON_U_BOW_01",
+      "rig_id": "NPC",
+      "slot": "weapon_l",
+      "file": "npc/parts/NPC_WEAPON_U_BOW_01.glb",
+      "triangles": 132,
+      "morph_targets": []
+    },
+    {
+      "part_index": 903,
+      "mesh_name": "NPC_WEAPON_U_STAFF_01",
+      "rig_id": "NPC",
+      "slot": "weapon_r",
+      "file": "npc/parts/NPC_WEAPON_U_STAFF_01.glb",
+      "triangles": 100,
+      "morph_targets": []
+    },
+    {
+      "part_index": 403,
+      "mesh_name": "NPC_HAIR_U_HELMET_01",
+      "rig_id": "NPC",
+      "slot": "hair",
+      "file": "npc/parts/NPC_HAIR_U_HELMET_01.glb",
+      "triangles": 68,
+      "morph_targets": []
+    },
+    {
+      "part_index": 3001,
+      "mesh_name": "MOB_WOLF_SKIN_01",
+      "rig_id": "WOLF",
+      "slot": "creature_part",
+      "file": "mobs/MOB_WOLF_RIGGED.glb",
+      "triangles": 1644,
+      "morph_targets": []
+    },
+    {
+      "part_index": 3002,
+      "mesh_name": "MOB_BOAR_SKIN_01",
+      "rig_id": "BOAR",
+      "slot": "creature_part",
+      "file": "mobs/MOB_BOAR_RIGGED.glb",
+      "triangles": 1808,
+      "morph_targets": []
+    },
+    {
+      "part_index": 3003,
+      "mesh_name": "MOB_BEAR_SKIN_01",
+      "rig_id": "BEAR",
+      "slot": "creature_part",
+      "file": "mobs/MOB_BEAR_RIGGED.glb",
+      "triangles": 1724,
+      "morph_targets": []
+    },
+    {
+      "part_index": 3004,
+      "mesh_name": "MOB_DEER_SKIN_01",
+      "rig_id": "DEER",
+      "slot": "creature_part",
+      "file": "mobs/MOB_DEER_RIGGED.glb",
+      "triangles": 1868,
+      "morph_targets": []
+    },
+    {
+      "part_index": 3005,
+      "mesh_name": "MOB_GOAT_SKIN_01",
+      "rig_id": "GOAT",
+      "slot": "creature_part",
+      "file": "mobs/MOB_GOAT_RIGGED.glb",
+      "triangles": 1772,
+      "morph_targets": []
+    },
+    {
+      "part_index": 3011,
+      "mesh_name": "MOB_GOBLIN_BODY_01",
+      "rig_id": "GOBLIN",
+      "slot": "creature_part",
+      "file": "mobs/MOB_GOBLIN_RIGGED.glb",
+      "triangles": 488,
+      "morph_targets": []
+    },
+    {
+      "part_index": 3012,
+      "mesh_name": "MOB_GOBLIN_HEAD_01",
+      "rig_id": "GOBLIN",
+      "slot": "creature_part",
+      "file": "mobs/MOB_GOBLIN_RIGGED.glb",
+      "triangles": 200,
+      "morph_targets": []
+    },
+    {
+      "part_index": 3013,
+      "mesh_name": "MOB_GOBLIN_CLUB_01",
+      "rig_id": "GOBLIN",
+      "slot": "creature_part",
+      "file": "mobs/MOB_GOBLIN_RIGGED.glb",
+      "triangles": 88,
+      "morph_targets": []
+    },
+    {
+      "part_index": 3101,
+      "mesh_name": "MOB_BOSS_MAGE_HEAD_01",
+      "rig_id": "BOSS_MAGE",
+      "slot": "creature_part",
+      "file": "mobs/MOB_BOSS_MAGE_RIGGED.glb",
+      "triangles": 256,
+      "morph_targets": []
+    },
+    {
+      "part_index": 3102,
+      "mesh_name": "MOB_BOSS_MAGE_TORSO_01",
+      "rig_id": "BOSS_MAGE",
+      "slot": "creature_part",
+      "file": "mobs/MOB_BOSS_MAGE_RIGGED.glb",
+      "triangles": 202,
+      "morph_targets": []
+    },
+    {
+      "part_index": 3103,
+      "mesh_name": "MOB_BOSS_MAGE_ARMS_01",
+      "rig_id": "BOSS_MAGE",
+      "slot": "creature_part",
+      "file": "mobs/MOB_BOSS_MAGE_RIGGED.glb",
+      "triangles": 168,
+      "morph_targets": []
+    },
+    {
+      "part_index": 3104,
+      "mesh_name": "MOB_BOSS_MAGE_HANDS_01",
+      "rig_id": "BOSS_MAGE",
+      "slot": "creature_part",
+      "file": "mobs/MOB_BOSS_MAGE_RIGGED.glb",
+      "triangles": 160,
+      "morph_targets": []
+    },
+    {
+      "part_index": 3105,
+      "mesh_name": "MOB_BOSS_MAGE_LEGS_01",
+      "rig_id": "BOSS_MAGE",
+      "slot": "creature_part",
+      "file": "mobs/MOB_BOSS_MAGE_RIGGED.glb",
+      "triangles": 112,
+      "morph_targets": []
+    },
+    {
+      "part_index": 3106,
+      "mesh_name": "MOB_BOSS_MAGE_FEET_01",
+      "rig_id": "BOSS_MAGE",
+      "slot": "creature_part",
+      "file": "mobs/MOB_BOSS_MAGE_RIGGED.glb",
+      "triangles": 176,
+      "morph_targets": []
+    },
+    {
+      "part_index": 3107,
+      "mesh_name": "MOB_BOSS_MAGE_BACK_01",
+      "rig_id": "BOSS_MAGE",
+      "slot": "creature_part",
+      "file": "mobs/MOB_BOSS_MAGE_RIGGED.glb",
+      "triangles": 20,
+      "morph_targets": []
+    },
+    {
+      "part_index": 3108,
+      "mesh_name": "MOB_BOSS_MAGE_WEAPON_R_01",
+      "rig_id": "BOSS_MAGE",
+      "slot": "creature_part",
+      "file": "mobs/MOB_BOSS_MAGE_RIGGED.glb",
+      "triangles": 100,
+      "morph_targets": []
+    },
+    {
+      "part_index": 3109,
+      "mesh_name": "MOB_BOSS_MAGE_CROWN_01",
+      "rig_id": "BOSS_MAGE",
+      "slot": "creature_part",
+      "file": "mobs/MOB_BOSS_MAGE_RIGGED.glb",
+      "triangles": 252,
+      "morph_targets": []
+    }
+  ]
+}

@@ -1,5 +1,6 @@
-﻿#pragma once
+#pragma once
 #include "Actor.h"
+#include "Society.h"
 #include <memory>
 
 namespace ash
@@ -14,6 +15,8 @@ namespace ash
         std::uint64_t id = 0;
         Traits traits;
         int conversations = 0, trust = 0;
+        SocialNPC social;
+        void Update(Game& game, double dt) override;
         void Draw(Game& game, Renderer& renderer, const Position& world) const override;
     };
 
@@ -22,11 +25,16 @@ namespace ash
         Position aim;
         int hp = 24;
         bool boss = false;
+        bool defeatRecorded = false;
+        std::uint64_t worldId = 0;
         double attack = 0;
         double hurt = 0;
         double cooldown = 0;
         bool pending = false;
         float facing = 1;
+        Position navigationTarget;
+        bool hasNavigationTarget = false;
+        void UpdateBoss(Game& game, double dt);
         void Draw(Game& game, Renderer& renderer, const Position& world) const override;
         void Update(Game& game, double dt) override;
     };
@@ -37,6 +45,7 @@ namespace ash
         double vy = 0;
         double remaining = 8;
         int damage = 10;
+        bool manual = false;
         void Draw(Game& game, Renderer& renderer, const Position& world) const override;
         void Update(Game& game, double dt) override;
     };
@@ -81,6 +90,7 @@ namespace ash
     public:
         EnvironmentKind kind = EnvironmentKind::Ground;
         Key chunkKey{};
+        std::uint64_t owner = 0;
         int tile = 0;
         int variant = 0;
         bool road = false;

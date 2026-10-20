@@ -1,4 +1,4 @@
-﻿#include "stdafx.h"
+#include "stdafx.h"
 #include "Game.h"
 #include "GameActors.h"
 #include <windows.h>
@@ -67,32 +67,51 @@ namespace ash
 
     std::string LocalDialogue::Generate(const DialogueContext& c)
     {
+        if (c.relationship <= -20)
+            return "당신이 한 일을 기억합니다. 거래할 생각은 없습니다.";
+        if (c.topic == "rumor")
+            return std::string("저는 ") + RoleName(c.npc.social.role) + "입니다. 지금은 " +
+                   (c.npc.social.journey == 3 ? "성향에 맞는 마을로 이주"
+                    : c.npc.social.journey    ? "마을 사이 편지 배달"
+                                              : GoalName(c.npc.social.ambition)) +
+                   "을 목표로 지내고 있어요. 제 생존 성향은 " +
+                   TendencyName(c.npc.social.preference) + "입니다. " +
+                   std::to_string(c.npc.social.level) + "레벨이고, 탐험을 " +
+                   std::to_string(c.npc.social.expeditions) +
+                   "번 마쳤습니다. 가져온 자재는 마을을 키우는 데 보탤 생각입니다.";
+        if (c.npc.social.native && c.topic == "memory")
+            return "당신이 오기 전부터 이곳에서 살았습니다. 서로 일하고 물자를 나누며 버티고 "
+                   "있지요.";
         std::string line;
         if (c.topic == "memory")
         {
             const auto nature = Nature(c.npc.traits);
             if (nature == "COMPASSIONATE")
-                line = "I cannot remember a face. Only the need to keep someone warm.";
+                line = "누구의 얼굴도 기억나지 않습니다. 다만 누군가를 따뜻하게 감싸 주어야 한다는 "
+                       "마음이 남아 있어요.";
             else if (nature == "DEFIANT")
-                line = "My hands remember resistance. I wonder whose fear I carry.";
+                line = "이 손은 맞서 싸우던 감각을 기억합니다. 내 안에 남은 두려움은 누구의 "
+                       "것이었을까요?";
             else if (nature == "RESTLESS EXPLORER")
-                line = "I dream of roads I never walked. Do they end somewhere?";
+                line = "가 본 적 없는 길을 꿈꿉니다. 그 끝에는 무엇이 있을까요?";
             else
-                line = "There was silence, then a breath. I am still learning who I am.";
+                line = "침묵 속에서 처음 숨을 쉬었습니다. 아직은 제가 누구인지 알아가는 중입니다.";
         }
         else if (c.topic == "rumor")
         {
-            line = "Every stretch of wilderness shelters an old altar. Follow its amber light.";
+            line = "황야 곳곳에 오래된 제단이 있습니다. 호박빛 불꽃을 따라가 보세요.";
             if (c.relics > 0)
-                line = "That ember you carry can warm a stranger. Some things need not be kept.";
+                line = "당신이 지닌 불씨는 낯선 이에게도 온기를 줄 수 있습니다. 모든 것을 혼자 "
+                       "간직할 필요는 없지요.";
         }
         else if (c.npc.trust > 0)
-            line = "You shared your fire. I will remember that when the nights return.";
+            line = "당신이 나누어 준 온기를 기억하겠습니다. 다시 긴 밤이 찾아와도요.";
         else
-            line = "A life ended, and I began. Does that make us strangers, or kin?";
+            line = "누군가의 삶이 끝나고 제가 태어났습니다. 우리는 낯선 사이일까요, 이어진 "
+                   "사이일까요?";
         if (c.npc.conversations > 2)
-            line += (c.npc.conversations % 2 == 0 ? " Your voice is familiar now."
-                                                  : " I remember our last conversation.");
+            line += (c.npc.conversations % 2 == 0 ? " 이제 당신의 목소리가 익숙하군요."
+                                                  : " 지난번 나눈 이야기를 기억합니다.");
         return line;
     }
 
@@ -143,16 +162,18 @@ namespace ash
         if (savePath_.empty())
         {
             loadFailed_ = true;
-            message_ = "Save directory unavailable. This session cannot be saved.";
+            message_ = "저장 폴더에 접근할 수 없어 현재 여정을 저장할 수 없습니다.";
         }
         else
         {
-            message_ = "Level 1: approach shades to auto-fire. Collect drops, then upgrade at an "
-                       "altar [U].";
+            message_ =
+                "그림자를 처치하고 전리품을 모으세요. 제단에서 [U]로 지팡이를 강화할 수 있습니다.";
             if (resume)
                 Load();
         }
         Stream();
+        RestoreWalkablePosition(player_);
+        InitializeSociety();
     }
 
     Position Game::Landmark(Key k) const
@@ -184,6 +205,18 @@ namespace ash
     Chunk Game::GenerateChunk(Key key) const
     {
         const Coord cx = key.first, cy = key.second;
+        const bool village = IsVillage(key);
+        bool houses[Side * Side]{};
+        if (village)
+            for (const auto& npc : npcs_)
+            {
+                const auto& a = npc->social;
+                if (a.health <= 0 || a.house < 0)
+                    continue;
+                const auto house = HousePosition(VillageKey({a.home.cx, a.home.cy}), a.house);
+                if (house.cx == key.first && house.cy == key.second)
+                    houses[int(house.y) * Side + int(house.x)] = true;
+            }
         Chunk ch;
         ch.tiles.resize(Side * Side);
         for (int y = 0; y < Side; ++y)
@@ -193,9 +226,10 @@ namespace ash
                          Hash(static_cast<Coord>(farming_.seed & 0x7FFFFFFF), x + y * Side);
                 // Connected roads and a clear central settlement/landmark area.
                 const bool clear = x == 7 || x == 8 || y == 7 || y == 8 ||
-                                   (x >= 5 && x <= 12 && y >= 4 && y <= 11);
+                                   (x >= 5 && x <= 12 && y >= 4 && y <= 11) || village ||
+                                   InterVillageRoad(cx * Side + x, cy * Side + y);
                 ch.tiles[y * Side + x] = clear ? 0 : (h % 17 == 0 ? 2 : (h % 6 == 0 ? 1 : 0));
-                if (cx == 0 && cy == 0 && ((x == 5 && y == 5) || (x == 11 && y == 4)))
+                if (houses[y * Side + x])
                     ch.tiles[y * Side + x] = 3;
             }
         RepairConnectivity(ch);
@@ -206,14 +240,18 @@ namespace ash
     {
         for (auto it = chunks_.begin(); it != chunks_.end();)
         {
-            if (std::abs(it->first.first - player_.cx) > 2 ||
-                std::abs(it->first.second - player_.cy) > 2)
+            if (std::abs(it->first.first - player_.cx) > SocietyConfig::StreamRadius ||
+                std::abs(it->first.second - player_.cy) > SocietyConfig::StreamRadius)
                 it = chunks_.erase(it);
             else
                 ++it;
         }
-        for (Coord cy = player_.cy - 2; cy <= player_.cy + 2; ++cy)
-            for (Coord cx = player_.cx - 2; cx <= player_.cx + 2; ++cx)
+        for (Coord cy = player_.cy - SocietyConfig::StreamRadius;
+             cy <= player_.cy + SocietyConfig::StreamRadius;
+             ++cy)
+            for (Coord cx = player_.cx - SocietyConfig::StreamRadius;
+                 cx <= player_.cx + SocietyConfig::StreamRadius;
+                 ++cx)
             {
                 Key key = {cx, cy};
                 if (chunks_.count(key))
@@ -264,6 +302,43 @@ namespace ash
             ClearInput();
             return;
         }
+        if (k == 'm')
+        {
+            mapOpen_ = !mapOpen_;
+            dialogOpen_ = journal_ = false;
+            talking_ = -1;
+            if (mapOpen_)
+                mapCenter_ = {player_.cx, player_.cy};
+            ClearInput();
+            return;
+        }
+        if (mapOpen_)
+        {
+            if (k == 27)
+            {
+                mapOpen_ = false;
+                ClearInput();
+            }
+            else if (k == 'w')
+                --mapCenter_.second;
+            else if (k == 's')
+                ++mapCenter_.second;
+            else if (k == 'a')
+                --mapCenter_.first;
+            else if (k == 'd')
+                ++mapCenter_.first;
+            else if (k == '+' || k == '=')
+                mapRadius_ = std::max(3, mapRadius_ - 1);
+            else if (k == '-')
+                mapRadius_ = std::min(20, mapRadius_ + 1);
+            else if (k == 'c')
+                mapCenter_ = {player_.cx, player_.cy};
+            mapCenter_.first =
+                std::max(-1000000000000LL, std::min(1000000000000LL, mapCenter_.first));
+            mapCenter_.second =
+                std::max(-1000000000000LL, std::min(1000000000000LL, mapCenter_.second));
+            return;
+        }
         if (keys_[k])
             return;
         keys_[k] = true;
@@ -274,20 +349,26 @@ namespace ash
         }
         else if (k == 'j')
             journal_ = !journal_;
+        else if (journal_ && k == ',')
+            socialJournalPage_ = std::max(0, socialJournalPage_ - 1);
+        else if (journal_ && k == '.')
+            ++socialJournalPage_;
         else if (k == 'p')
             Save();
         else if (k == 'e')
             Interact();
         else if (dialogOpen_ && k >= '1' && k <= '3')
             Talk(k - '1');
-        else if (k == 'k' && !dialogOpen_)
+        else if (dialogOpen_ && (k == '4' || k == '5' || k == '7'))
+            CitizenAction(k - '0');
+        else if (k == 'k' && !dialogOpen_ && !journal_)
             Die();
         else if (k == 'u')
             UpgradeWeapon();
         else if (k == 't')
             autoFire_ = !autoFire_;
         else if (k == ' ')
-            FireProjectile();
+            FireProjectile(true);
     }
 
     void Game::FaceToward(const Position& target)
@@ -309,7 +390,7 @@ namespace ash
 
     void Game::Update(double dt)
     {
-        if (newGamePrompt_)
+        if (newGamePrompt_ || mapOpen_)
             return;
         diedThisFrame_ = false;
         time_ += dt;
@@ -317,9 +398,10 @@ namespace ash
         interactAnim_ = std::max(0.0, interactAnim_ - dt);
         hurtAnim_ = std::max(0.0, hurtAnim_ - dt);
         SyncScene();
-        scene_.Update(*this, ActorPhase::Passive, dt);
-        scene_.Update(*this, ActorPhase::Player, dt);
         if (!dialogOpen_ && !journal_)
+            UpdateSociety(dt);
+        scene_.Update(*this, ActorPhase::Player, dt);
+        if (!dialogOpen_ && !journal_ && !diedThisFrame_)
             UpdateFarming(dt);
         SyncScene();
         if (autosave_ >= 20)
@@ -331,12 +413,11 @@ namespace ash
 
     void Game::Die()
     {
+        if (diedThisFrame_)
+            return;
         diedThisFrame_ = true;
-        NPCActor n;
-        n.id = nextId_++;
-        n.pos = player_;
-        n.traits = traits_;
-        npcs_.push_back(std::make_shared<NPCActor>(n));
+        const auto endedLife = society_.life.id;
+        CreateSuccessor();
         traits_ = Traits{};
         hp_ = MaxHealth();
         player_ = Position{};
@@ -361,7 +442,8 @@ namespace ash
             enemy.pending = false;
             enemy.cooldown = .5;
         }
-        message_ = "Life " + Number(n.id) + " ended. An echo was born at your last position.";
+        message_ = "생애 " + Number(endedLife) +
+                   "이 끝났습니다. 마지막 흔적에서 새로운 잔향이 태어났습니다.";
         Save();
     }
 
@@ -378,8 +460,10 @@ namespace ash
         talking_ = -1;
         for (size_t i = 0; i < npcs_.size(); ++i)
         {
+            if (npcs_[i]->social.health <= 0)
+                continue;
             double d = std::hypot(DX(npcs_[i]->pos, player_), DY(npcs_[i]->pos, player_));
-            if (d < best)
+            if (d < best && ClearShot(player_, npcs_[i]->pos))
             {
                 best = d;
                 talking_ = static_cast<int>(i);
@@ -402,17 +486,17 @@ namespace ash
                 ++relics_;
                 Raise(traits_.curiosity);
                 const auto h = Hash(key.first, key.second);
-                const char* origins[] = {"the Lost Watch", "the Silent Choir", "the Last Hearth"};
-                message_ = std::string("Found: Ember of ") + origins[h % 3] + " #" +
-                           Number(h % 10000) + ". The light restores you.";
+                const char* origins[] = {"잃어버린 망루", "침묵의 합창", "마지막 화로"};
+                message_ = std::string("발견한 불씨: ") + origins[h % 3] + " #" +
+                           Number(h % 10000) + ". 불빛이 당신의 생명을 회복시킵니다.";
             }
             else
-                message_ = "The altar is quiet. Its ember has already been claimed.";
+                message_ = "제단은 고요합니다. 이곳의 불씨는 이미 거두었습니다.";
             hp_ = MaxHealth();
             Save();
             return;
         }
-        message_ = "Move closer to an amber altar or an echo, then press E.";
+        message_ = "주민이나 빛나는 제단에 다가가 [E]를 누르세요.";
     }
 
     void Game::Talk(int topic)
@@ -424,7 +508,7 @@ namespace ash
         {
             if (relics_ <= 0)
             {
-                speech_ = "You have no ember to share. Search an amber altar in the wilderness.";
+                speech_ = "나눌 불씨가 없습니다. 황야의 제단을 찾아보세요.";
                 return;
             }
             --relics_;
@@ -437,6 +521,8 @@ namespace ash
         DialogueContext c;
         c.npc = n;
         c.relics = relics_;
+        auto relationship = n.social.relations.find(0);
+        c.relationship = relationship == n.social.relations.end() ? 0 : relationship->second;
         c.topic = topic == 0 ? "memory" : (topic == 1 ? "rumor" : "gift");
         speech_ = dialogue_->Generate(c);
         Save();
@@ -446,9 +532,22 @@ namespace ash
     {
         if (loadFailed_)
             return false;
+        if (migrateSave_)
+        {
+            const auto backup =
+                savePath_ + L".migration-" +
+                std::to_wstring(std::chrono::system_clock::now().time_since_epoch().count()) +
+                L".bak";
+            if (!CopyFileW(savePath_.c_str(), backup.c_str(), TRUE))
+            {
+                message_ = "이전 저장 파일의 백업에 실패했습니다. 원본은 보존됩니다.";
+                return false;
+            }
+            migrateSave_ = false;
+        }
         std::wstring temp = savePath_ + L".tmp";
         std::ofstream s(temp.c_str(), std::ios::trunc);
-        s << "ASH_SAVE 2\n" << std::setprecision(17);
+        s << "ASH_SAVE 3\n" << std::setprecision(17);
         WritePos(s, player_);
         s << hp_ << ' ' << relics_ << ' ' << kills_ << ' ' << nextId_ << '\n';
         s << traits_.kindness << ' ' << traits_.courage << ' ' << traits_.curiosity << '\n';
@@ -469,6 +568,7 @@ namespace ash
               << n.conversations << ' ' << n.trust << '\n';
         }
         SaveFarming(s);
+        SaveSociety(s);
         s.flush();
         bool good = s.good();
         s.close();
@@ -477,7 +577,8 @@ namespace ash
                                   savePath_.c_str(),
                                   MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
         {
-            message_ = "Save failed. Your previous save was preserved. Check folder permissions.";
+            message_ =
+                "저장하지 못했습니다. 이전 파일은 보존됩니다. 폴더 접근 권한을 확인해 주세요.";
             return false;
         }
         return true;
@@ -487,7 +588,7 @@ namespace ash
     {
         if (savePath_.empty())
         {
-            message_ = "New game unavailable: save directory is missing.";
+            message_ = "저장 폴더에 접근할 수 없어 새 세계를 시작할 수 없습니다.";
             return;
         }
         if (!loadFailed_ && !Save())
@@ -500,12 +601,12 @@ namespace ash
                 L".bak";
             if (!CopyFileW(savePath_.c_str(), backup.c_str(), TRUE))
             {
-                message_ = "New game cancelled: could not back up the previous save.";
+                message_ = "기존 저장 파일을 백업하지 못해 새 세계 생성을 취소했습니다.";
                 return;
             }
         }
         *this = Game(false);
-        message_ = "New world started. Reach level 5 to awaken the boss at the center.";
+        message_ = "새로운 여정이 시작되었습니다. 5레벨에 도달하면 중앙의 파수꾼이 깨어납니다.";
         Save();
     }
 
@@ -516,7 +617,8 @@ namespace ash
             if (GetLastError() != ERROR_FILE_NOT_FOUND)
             {
                 loadFailed_ = true;
-                message_ = "Cannot access save. Saving disabled to protect existing data.";
+                message_ =
+                    "저장 파일에 접근할 수 없습니다. 기존 기록을 보호하기 위해 저장을 중단합니다.";
             }
             return;
         }
@@ -527,10 +629,10 @@ namespace ash
         Traits t;
         int hp = 0, relics = 0, kills = 0;
         std::uint64_t next = 0;
-        bool ok = bool(s >> magic >> version) && magic == "ASH_SAVE" && version == 2 &&
-                  ReadPos(s, p) && bool(s >> hp >> relics >> kills >> next) && hp > 0 &&
-                  hp <= 448 && relics >= 0 && kills >= 0 && next > 0 && next < 1000000 &&
-                  ReadTraits(s, t);
+        bool ok = bool(s >> magic >> version) && magic == "ASH_SAVE" &&
+                  (version == 2 || version == 3) && ReadPos(s, p) &&
+                  bool(s >> hp >> relics >> kills >> next) && hp > 0 && hp <= 448 && relics >= 0 &&
+                  kills >= 0 && next > 0 && next < 1000000 && ReadTraits(s, t);
         std::set<Key> sets[3];
         for (auto& values : sets)
         {
@@ -560,6 +662,9 @@ namespace ash
                 people.push_back(std::make_shared<NPCActor>(n));
         }
         ok = ok && LoadFarming(s);
+        SocietyState social;
+        if (version == 3)
+            ok = ok && LoadSociety(s, social, people);
         ok = ok && hp <= MaxHealth();
         s >> std::ws;
         ok = ok && s.eof();
@@ -567,7 +672,8 @@ namespace ash
         {
             farming_ = FarmingProgress{};
             loadFailed_ = true;
-            message_ = "Save unreadable: original preserved; saving disabled for this session.";
+            message_ =
+                "저장 기록을 읽지 못했습니다. 원본을 보존하며 이번 여정의 저장은 중단됩니다.";
             return;
         }
         player_ = p;
@@ -580,7 +686,24 @@ namespace ash
         visited_ = std::move(sets[1]);
         defeated_ = std::move(sets[2]);
         npcs_ = std::move(people);
-        message_ = "Your world remembers. Journey resumed.";
+        society_ = std::move(social);
+        if (version == 2)
+        {
+            // Old NPCs were all echoes. Preserve them and establish historical life links.
+            for (auto& n : npcs_)
+            {
+                n->social.home = n->pos;
+                n->social.birthLife = n->id;
+                LifeRecord previous;
+                previous.id = n->id;
+                previous.successor = n->id;
+                society_.history.push_back(previous);
+            }
+            society_.life.id = nextId_;
+            migrateSave_ = true;
+        }
+        socialReportTime_ = society_.time;
+        message_ = "세계는 당신을 기억합니다. 멈추었던 여정을 이어갑니다.";
     }
 
     void Game::Draw(Renderer& r)

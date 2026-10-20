@@ -1,5 +1,6 @@
-﻿#include "stdafx.h"
+#include "stdafx.h"
 #include "Renderer.h"
+#include "FontRenderer.h"
 #include "Dependencies/freeglut.h"
 #include <cmath>
 #include <iostream>
@@ -7,6 +8,8 @@
 #include <sstream>
 #include <cstddef>
 #include <algorithm>
+#include <cstring>
+#include <iomanip>
 #pragma comment(lib, "opengl32.lib")
 
 namespace
@@ -104,7 +107,34 @@ namespace
 
 Renderer::Renderer(int w, int h) : width_(w > 0 ? w : 1), height_(h > 0 ? h : 1)
 {
+    textProgram_ = Program(L"Text.vs", L"Text.fs");
+    font_.reset(new FontRenderer(textProgram_));
+    InitializeDiagnostics();
     CreatePrimitives();
+    instances_.reserve(BatchCapacity);
+    expanded_.reserve(BatchCapacity * 3);
+    glGenBuffers(1, &stream_);
+    batchProgram_ = Program(L"Batch.vs", L"Instanced.fs");
+    instancing_ = GLEW_VERSION_3_3 || (GLEW_ARB_draw_instanced && GLEW_ARB_instanced_arrays);
+    if (instancing_)
+    {
+        instanceProgram_ = Program(L"Instanced.vs", L"Instanced.fs");
+        instancing_ = instanceProgram_ != 0;
+        if (instancing_)
+        {
+            const char* names[] = {"corner", "origin", "edge1", "edge2", "instanceColor"};
+            for (int i = 0; i < 5; ++i)
+            {
+                attributes_[i] = glGetAttribLocation(instanceProgram_, names[i]);
+                if (attributes_[i] < 0)
+                    instancing_ = false;
+            }
+        }
+    }
+    std::cout << "[Renderer] batching=" << (instancing_ ? "triangle-instancing" : "CPU-stream")
+              << '\n';
+    events_ << "batching=" << (instancing_ ? "triangle-instancing" : "CPU-stream")
+            << " capacity=" << BatchCapacity << '\n';
     supported_ = (GLEW_VERSION_3_0 || GLEW_ARB_framebuffer_object) &&
                  (GLEW_VERSION_3_0 || GLEW_ARB_texture_float);
     if (supported_)
@@ -122,6 +152,15 @@ Renderer::Renderer(int w, int h) : width_(w > 0 ? w : 1), height_(h > 0 ? h : 1)
 
 Renderer::~Renderer()
 {
+    font_.reset();
+    if (textProgram_)
+        glDeleteProgram(textProgram_);
+    if (stream_)
+        glDeleteBuffers(1, &stream_);
+    if (instanceProgram_)
+        glDeleteProgram(instanceProgram_);
+    if (batchProgram_)
+        glDeleteProgram(batchProgram_);
     ReleaseMeshes();
     ReleaseTargets();
     if (sceneProgram_)
@@ -210,6 +249,8 @@ void Renderer::Resize(int w, int h)
 void Renderer::Begin()
 {
     frameDrawCalls_ = 0;
+    counters_ = Counters{};
+    meshCreates_ = 0;
     drawingScene_ = ready_ && effects_.enabled;
     if (supported_)
         glBindFramebuffer(GL_FRAMEBUFFER, drawingScene_ ? framebuffers_[0] : 0);
@@ -246,6 +287,7 @@ void Renderer::SetColor(Color c)
 void Renderer::ScreenQuad()
 {
     DrawMesh(screen_, 0, 0);
+    ++counters_.post;
 }
 
 void Renderer::Filter(GLuint source, int destination, float dx, float dy, int mode)
@@ -265,6 +307,7 @@ void Renderer::Filter(GLuint source, int destination, float dx, float dy, int mo
 
 void Renderer::EndScene()
 {
+    Flush("scene");
     if (!drawingScene_)
         return;
     glDisable(GL_BLEND);
@@ -312,7 +355,9 @@ void Renderer::EndScene()
 
 Renderer::Mesh Renderer::CreateMesh(const std::vector<MeshVertex>& vertices)
 {
+    ++meshCreates_;
     Mesh mesh;
+    mesh.vertices = vertices;
     mesh.count = static_cast<GLsizei>(vertices.size());
     glGenBuffers(1, &mesh.buffer);
     glBindBuffer(GL_ARRAY_BUFFER, mesh.buffer);
@@ -324,8 +369,10 @@ Renderer::Mesh Renderer::CreateMesh(const std::vector<MeshVertex>& vertices)
 
 void Renderer::CreatePrimitives()
 {
-    rectangle_ = CreateMesh({{0, 0, 0, 0}, {1, 0, 1, 0}, {1, 1, 1, 1}, {0, 1, 0, 1}});
-    screen_ = CreateMesh({{-1, -1, 0, 0}, {1, -1, 1, 0}, {1, 1, 1, 1}, {-1, 1, 0, 1}});
+    rectangle_ = LoadPrimitive(L"rectangle-v1.mesh",
+                               {{0, 0, 0, 0}, {1, 0, 1, 0}, {1, 1, 1, 1}, {0, 1, 0, 1}});
+    screen_ = LoadPrimitive(L"screen-v1.mesh",
+                            {{-1, -1, 0, 0}, {1, -1, 1, 0}, {1, 1, 1, 1}, {-1, 1, 0, 1}});
     std::vector<MeshVertex> vertices = {{0, 0, .5f, .5f}};
     for (int i = 0; i <= 32; ++i)
     {
@@ -333,20 +380,18 @@ void Renderer::CreatePrimitives()
         float x = std::cos(angle), y = std::sin(angle);
         vertices.push_back({x, y, x * .5f + .5f, y * .5f + .5f});
     }
-    circle_ = CreateMesh(vertices);
+    circle_ = LoadPrimitive(L"circle32-v1.mesh", vertices);
+    triangle_ = LoadPrimitive(L"triangle-v1.mesh", {{0, 0, 0, 0}, {1, 0, 0, 0}, {0, 1, 0, 0}});
 }
 
 void Renderer::ReleaseMeshes()
 {
-    for (auto* mesh : {&rectangle_, &circle_, &screen_})
+    for (auto* mesh : {&rectangle_, &circle_, &screen_, &triangle_})
     {
         if (mesh->buffer)
             glDeleteBuffers(1, &mesh->buffer);
         *mesh = Mesh{};
     }
-    for (auto& entry : polygonCache_)
-        glDeleteBuffers(1, &entry.second.buffer);
-    polygonCache_.clear();
 }
 
 void Renderer::DrawMesh(const Mesh& mesh, float x, float y, float sx, float sy)
@@ -374,71 +419,308 @@ void Renderer::Polygon(const std::vector<Point>& points, Color color)
 {
     if (points.size() < 3)
         return;
-    // Cache local geometry, not screen position or color. Camera translation does not define a
-    // mesh.
-    std::vector<float> key;
-    key.reserve(points.size() * 2);
-    for (const auto& point : points)
-    {
-        key.push_back(point.x - points[0].x);
-        key.push_back(point.y - points[0].y);
-    }
-    auto found = polygonCache_.find(key);
-    if (found == polygonCache_.end())
-    {
-        // Animated, continuously changing silhouettes must not grow GPU memory without bound.
-        if (polygonCache_.size() >= 512)
-        {
-            auto oldest = std::min_element(polygonCache_.begin(),
-                                           polygonCache_.end(),
-                                           [](const auto& a, const auto& b)
-                                           {
-                                               return a.second.lastUsed < b.second.lastUsed;
-                                           });
-            glDeleteBuffers(1, &oldest->second.buffer);
-            polygonCache_.erase(oldest);
-        }
-        std::vector<MeshVertex> vertices;
-        for (size_t i = 0; i < key.size(); i += 2)
-            vertices.push_back({key[i], key[i + 1], 0, 0});
-        found = polygonCache_.emplace(std::move(key), CreateMesh(vertices)).first;
-    }
-    found->second.lastUsed = ++meshClock_;
-    SetColor(color);
-    DrawMesh(found->second, points[0].x, points[0].y);
+    ++counters_.shapes;
+    for (size_t i = 1; i + 1 < points.size(); ++i)
+        QueueTriangle(points[0], points[i], points[i + 1], color);
 }
 
 void Renderer::Rect(float x, float y, float w, float h, Color color)
 {
-    SetColor(color);
-    DrawMesh(rectangle_, x, y, w, h);
+    QueueMesh(rectangle_, x, y, w, h, color);
 }
 
 void Renderer::Ellipse(float x, float y, float rx, float ry, Color color)
 {
-    SetColor(color);
-    DrawMesh(circle_, x, y, rx, ry);
+    QueueMesh(circle_, x, y, rx, ry, color);
 }
 
-void Renderer::Text(float x, float y, const std::string& s, Color c, bool large)
+bool Renderer::IsInitialized() const
 {
-    // GLUT bitmap text uses the fixed pipeline, including labels inside the HDR scene.
+    return stream_ && batchProgram_ && font_ && font_->Ready();
+}
+
+float Renderer::TextWidth(const std::string& text, bool large)
+{
+    return font_->Width(text, large);
+}
+
+std::vector<std::string> Renderer::WrapText(const std::string& text, float width, bool large)
+{
+    return font_->Wrap(text, width, large);
+}
+
+std::string Renderer::FitText(const std::string& text, float width, bool large)
+{
+    return font_->Fit(text, width, large);
+}
+
+void Renderer::Text(float x, float y, const std::string& text, Color color, bool large)
+{
+    Flush("text");
     if (drawingScene_)
     {
-        glUseProgram(0);
-        c.r = std::pow(c.r, 2.2f);
-        c.g = std::pow(c.g, 2.2f);
-        c.b = std::pow(c.b, 2.2f);
+        color.r = std::pow(std::max(0.f, color.r), 2.2f);
+        color.g = std::pow(std::max(0.f, color.g), 2.2f);
+        color.b = std::pow(std::max(0.f, color.b), 2.2f);
     }
-    glColor4f(c.r, c.g, c.b, c.a);
-    glRasterPos2f(x, y);
-    for (unsigned char ch : s)
-        glutBitmapCharacter(large ? GLUT_BITMAP_HELVETICA_18 : GLUT_BITMAP_HELVETICA_12, ch);
-    if (drawingScene_)
-        glUseProgram(sceneProgram_);
+    const auto stats = font_->Draw(x, y, text, color, large);
+    frameDrawCalls_ += stats.calls;
+    counters_.textDraws += stats.calls;
+    counters_.upload += stats.bytes;
+    glUseProgram(drawingScene_ ? sceneProgram_ : 0);
 }
 
 void Renderer::DrawSolidRect(float x, float y, float, float s, float r, float g, float b, float a)
 {
     Rect(width_ * .5f + x - s * .5f, height_ * .5f - y - s * .5f, s, s, Color(r, g, b, a));
+}
+
+void Renderer::QueueTriangle(Point a, Point b, Point c, Color color)
+{
+    if (instances_.size() == BatchCapacity)
+        Flush("capacity");
+    if (drawingScene_)
+    {
+        color.r = std::pow(std::max(0.f, color.r), 2.2f);
+        color.g = std::pow(std::max(0.f, color.g), 2.2f);
+        color.b = std::pow(std::max(0.f, color.b), 2.2f);
+    }
+    instances_.push_back(
+        {a, {b.x - a.x, b.y - a.y}, {c.x - a.x, c.y - a.y}, color.r, color.g, color.b, color.a});
+    ++counters_.triangles;
+}
+
+void Renderer::QueueMesh(const Mesh& mesh, float x, float y, float sx, float sy, Color color)
+{
+    ++counters_.shapes;
+    auto point = [&](size_t i) -> Point
+    {
+        return {x + mesh.vertices[i].x * sx, y + mesh.vertices[i].y * sy};
+    };
+    for (size_t i = 1; i + 1 < mesh.vertices.size(); ++i)
+        QueueTriangle(point(0), point(i), point(i + 1), color);
+}
+
+void Renderer::Flush(const char* reason)
+{
+    if (instances_.empty())
+        return;
+    if (std::strcmp(reason, "text") == 0)
+        ++counters_.text;
+    else if (std::strcmp(reason, "capacity") == 0)
+        ++counters_.capacity;
+    else if (std::strcmp(reason, "scene") == 0)
+        ++counters_.scene;
+    else
+        ++counters_.end;
+    if (instancing_)
+    {
+        glUseProgram(instanceProgram_);
+        glBindBuffer(GL_ARRAY_BUFFER, triangle_.buffer);
+        glEnableVertexAttribArray(attributes_[0]);
+        glVertexAttribPointer(attributes_[0], 2, GL_FLOAT, GL_FALSE, sizeof(MeshVertex), nullptr);
+        glBindBuffer(GL_ARRAY_BUFFER, stream_);
+        const size_t bytes = instances_.size() * sizeof(Instance);
+        glBufferData(GL_ARRAY_BUFFER, bytes, instances_.data(), GL_STREAM_DRAW);
+        counters_.upload += bytes;
+        const size_t offsets[] = {offsetof(Instance, origin),
+                                  offsetof(Instance, edge1),
+                                  offsetof(Instance, edge2),
+                                  offsetof(Instance, r)};
+        for (int i = 1; i < 5; ++i)
+        {
+            glEnableVertexAttribArray(attributes_[i]);
+            glVertexAttribPointer(attributes_[i],
+                                  i == 4 ? 4 : 2,
+                                  GL_FLOAT,
+                                  GL_FALSE,
+                                  sizeof(Instance),
+                                  reinterpret_cast<const void*>(offsets[i - 1]));
+            if (GLEW_VERSION_3_3)
+                glVertexAttribDivisor(attributes_[i], 1);
+            else
+                glVertexAttribDivisorARB(attributes_[i], 1);
+        }
+        if (GLEW_VERSION_3_3)
+            glDrawArraysInstanced(GL_TRIANGLES, 0, 3, static_cast<GLsizei>(instances_.size()));
+        else
+            glDrawArraysInstancedARB(GL_TRIANGLES, 0, 3, static_cast<GLsizei>(instances_.size()));
+        for (int i = 1; i < 5; ++i)
+        {
+            if (GLEW_VERSION_3_3)
+                glVertexAttribDivisor(attributes_[i], 0);
+            else
+                glVertexAttribDivisorARB(attributes_[i], 0);
+        }
+        for (int i = 0; i < 5; ++i)
+            glDisableVertexAttribArray(attributes_[i]);
+    }
+    else
+    {
+        // OpenGL 2.0 compatibility fallback: same order and colors, one streamed draw.
+        glUseProgram(batchProgram_);
+        expanded_.clear();
+        for (const auto& instance : instances_)
+        {
+            for (Point p :
+                 {instance.origin,
+                  Point{instance.origin.x + instance.edge1.x, instance.origin.y + instance.edge1.y},
+                  Point{instance.origin.x + instance.edge2.x,
+                        instance.origin.y + instance.edge2.y}})
+                expanded_.push_back({p, instance.r, instance.g, instance.b, instance.a});
+        }
+        glBindBuffer(GL_ARRAY_BUFFER, stream_);
+        const size_t bytes = expanded_.size() * sizeof(BatchVertex);
+        glBufferData(GL_ARRAY_BUFFER, bytes, expanded_.data(), GL_STREAM_DRAW);
+        counters_.upload += bytes;
+        glEnableClientState(GL_VERTEX_ARRAY);
+        glEnableClientState(GL_COLOR_ARRAY);
+        glVertexPointer(2, GL_FLOAT, sizeof(BatchVertex), nullptr);
+        glColorPointer(4,
+                       GL_FLOAT,
+                       sizeof(BatchVertex),
+                       reinterpret_cast<const void*>(offsetof(BatchVertex, r)));
+        glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(expanded_.size()));
+        glDisableClientState(GL_COLOR_ARRAY);
+        glDisableClientState(GL_VERTEX_ARRAY);
+    }
+    ++frameDrawCalls_;
+    ++counters_.batches;
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glUseProgram(drawingScene_ ? sceneProgram_ : 0);
+    instances_.clear();
+}
+
+void Renderer::EndFrame()
+{
+    Flush("end");
+}
+
+void Renderer::InitializeDiagnostics()
+{
+    logStart_ = std::chrono::steady_clock::now();
+    wchar_t local[32768] = {};
+    DWORD length = GetEnvironmentVariableW(L"LOCALAPPDATA", local, 32768);
+    if (!length || length >= 32768)
+    {
+        std::cerr << "[Renderer] LOCALAPPDATA unavailable; disk cache and logs disabled.\n";
+        return;
+    }
+    dataDirectory_ = std::wstring(local) + L"\\2026GSE01";
+    CreateDirectoryW(dataDirectory_.c_str(), nullptr);
+    CreateDirectoryW((dataDirectory_ + L"\\MeshCache").c_str(), nullptr);
+    CreateDirectoryW((dataDirectory_ + L"\\Performance").c_str(), nullptr);
+    SYSTEMTIME time;
+    GetLocalTime(&time);
+    std::wostringstream session;
+    session << dataDirectory_ << L"\\Performance\\" << time.wYear << L'-' << time.wMonth << L'-'
+            << time.wDay << L'_' << time.wHour << L'-' << time.wMinute << L'-' << time.wSecond
+            << L'_' << GetCurrentProcessId();
+    events_.open((session.str() + L".log").c_str());
+    framesLog_.open((session.str() + L".csv").c_str());
+    if (!events_ || !framesLog_)
+        std::cerr << "[Renderer] Cannot open performance logs.\n";
+    std::wcout << L"[Renderer] Analysis logs: " << session.str() << L".{log,csv}\n";
+    events_ << "schema=2 renderer=ordered-triangle-batch-korean-ui-v2\nvendor="
+            << glGetString(GL_VENDOR) << "\ngpu=" << glGetString(GL_RENDERER)
+            << "\ngl=" << glGetString(GL_VERSION)
+            << "\nBuffer strategy: 4 immutable primitives + 2 reusable streams; no per-frame mesh "
+               "creation.\n";
+    framesLog_ << "frame,elapsed_s,width,height,hdr,instancing,draw_calls,batch_calls,post_calls,"
+                  "shape_requests,triangle_instances,upload_bytes,flush_text,flush_capacity,flush_"
+                  "scene,flush_end,draw_cpu_ms,swap_cpu_ms,exposure,bloom,vignette,edge_blur,mesh_"
+                  "creates,text_draw_calls\n";
+}
+
+Renderer::Mesh Renderer::LoadPrimitive(const wchar_t* name, const std::vector<MeshVertex>& expected)
+{
+    // Fixed-size, versioned cache: validate against canonical data before using any bytes.
+    std::vector<MeshVertex> vertices(expected.size());
+    const std::wstring path = dataDirectory_ + L"\\MeshCache\\" + name;
+    const std::uint32_t magic = 0x3148534d, count = static_cast<std::uint32_t>(expected.size());
+    bool hit = false;
+    if (!dataDirectory_.empty())
+    {
+        std::ifstream input(path.c_str(), std::ios::binary);
+        std::uint32_t storedMagic = 0, storedCount = 0;
+        input.read(reinterpret_cast<char*>(&storedMagic), sizeof(storedMagic));
+        input.read(reinterpret_cast<char*>(&storedCount), sizeof(storedCount));
+        if (input && storedMagic == magic && storedCount == count)
+        {
+            input.read(reinterpret_cast<char*>(vertices.data()),
+                       vertices.size() * sizeof(MeshVertex));
+            hit = input && input.peek() == std::char_traits<char>::eof() &&
+                  std::memcmp(
+                      vertices.data(), expected.data(), vertices.size() * sizeof(MeshVertex)) == 0;
+        }
+    }
+    if (!hit)
+    {
+        vertices = expected;
+        if (!dataDirectory_.empty())
+        {
+            const std::wstring temporary =
+                path + L"." + std::to_wstring(GetCurrentProcessId()) + L".tmp";
+            std::ofstream output(temporary.c_str(), std::ios::binary | std::ios::trunc);
+            output.write(reinterpret_cast<const char*>(&magic), sizeof(magic));
+            output.write(reinterpret_cast<const char*>(&count), sizeof(count));
+            output.write(reinterpret_cast<const char*>(vertices.data()),
+                         vertices.size() * sizeof(MeshVertex));
+            output.close();
+            if (!output || !MoveFileExW(temporary.c_str(),
+                                        path.c_str(),
+                                        MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
+            {
+                events_ << "cache_write_failed win32=" << GetLastError() << '\n';
+                std::cerr << "[MeshCache] Write failed; using memory geometry.\n";
+                DeleteFileW(temporary.c_str());
+            }
+        }
+    }
+    std::wstring wideName(name);
+    events_ << "mesh=" << std::string(wideName.begin(), wideName.end())
+            << " cache=" << (hit ? "disk-hit" : "rebuild") << " vertices=" << count
+            << " bytes=" << count * sizeof(MeshVertex) << '\n';
+    return CreateMesh(vertices);
+}
+
+void Renderer::LogFrame(double drawMs, double swapMs)
+{
+    ++frameIndex_;
+    const double elapsed =
+        std::chrono::duration<double>(std::chrono::steady_clock::now() - logStart_).count();
+    framesLog_ << std::fixed << std::setprecision(4) << frameIndex_ << ',' << elapsed << ','
+               << width_ << ',' << height_ << ',' << (ready_ && effects_.enabled) << ','
+               << instancing_ << ',' << frameDrawCalls_ << ',' << counters_.batches << ','
+               << counters_.post << ',' << counters_.shapes << ',' << counters_.triangles << ','
+               << counters_.upload << ',' << counters_.text << ',' << counters_.capacity << ','
+               << counters_.scene << ',' << counters_.end << ',' << drawMs << ',' << swapMs << ','
+               << effects_.exposure << ',' << effects_.bloomStrength << ','
+               << effects_.vignetteStrength << ',' << effects_.edgeBlurStrength << ','
+               << meshCreates_ << ',' << counters_.textDraws << '\n';
+    if (frameIndex_ % 60 == 0)
+    {
+        framesLog_.flush();
+        events_.flush();
+        std::cout << "[Batch] shapes=" << counters_.shapes << " triangles=" << counters_.triangles
+                  << " batches=" << counters_.batches << " post=" << counters_.post
+                  << " text=" << counters_.textDraws << " upload_bytes=" << counters_.upload
+                  << " flush(text/capacity/scene/end)=" << counters_.text << '/'
+                  << counters_.capacity << '/' << counters_.scene << '/' << counters_.end << '\n';
+    }
+}
+
+void Renderer::LogSummary(const std::string& summary)
+{
+    events_ << summary;
+    if (!framesLog_ || !events_)
+    {
+        // Report once, without flooding the console after a disk failure.
+        static bool reported = false;
+        if (!reported)
+        {
+            std::cerr << "[Perf] File logging unavailable; console logging remains active.\n";
+            reported = true;
+        }
+    }
 }

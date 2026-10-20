@@ -25,3 +25,9 @@
 /BaseProject_SE/Release/Shaders/
 /BaseProject_SE/x64/Debug/Shaders/
 /BaseProject_SE/x64/Release/Shaders/
+
+# Monitoring dashboard copies deployed by MSBuild; source HTML is tracked under SimpleGame/Monitor.
+/BaseProject_SE/Debug/Monitor/
+/BaseProject_SE/Release/Monitor/
+/BaseProject_SE/x64/Debug/Monitor/
+/BaseProject_SE/x64/Release/Monitor/

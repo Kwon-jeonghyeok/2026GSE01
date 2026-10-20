@@ -1,0 +1,575 @@
+{
+  "status": "PASS",
+  "unique_meshes": 58,
+  "npc_meshes": 31,
+  "environment_meshes": 27,
+  "presets_checked": 20,
+  "garment_morph_targets_checked": 12,
+  "checks": [
+    "GLB header and buffer bounds",
+    "One named mesh node per part",
+    "Stable unique part indices and slots",
+    "Index and triangle counts",
+    "Finite coordinates and unit normals",
+    "Zero degenerate triangles",
+    "Coordinate conversion and ground-origin transforms",
+    "FemaleFit morph names and position deltas",
+    "All preset references, garment pairs and robe constraints",
+    "Editable source and rendered previews present",
+    "Assembled example node count"
+  ],
+  "limitations": [
+    "Visual inspection covers the displayed presets, not every possible cross-outfit combination.",
+    "No game build or runtime integration performed.",
+    "No animation, skin weights or deformation checks."
+  ],
+  "errors": [],
+  "parts": [
+    {
+      "part_index": 101,
+      "mesh_name": "NPC_HEAD_M_01",
+      "triangles": 256,
+      "material_primitives": 5,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 102,
+      "mesh_name": "NPC_BODY_M_TORSO_01",
+      "triangles": 92,
+      "material_primitives": 1,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 103,
+      "mesh_name": "NPC_BODY_M_ARMS_01",
+      "triangles": 112,
+      "material_primitives": 1,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 104,
+      "mesh_name": "NPC_BODY_M_HANDS_01",
+      "triangles": 160,
+      "material_primitives": 2,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 105,
+      "mesh_name": "NPC_BODY_M_LEGS_01",
+      "triangles": 120,
+      "material_primitives": 1,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 201,
+      "mesh_name": "NPC_HEAD_F_01",
+      "triangles": 256,
+      "material_primitives": 5,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 202,
+      "mesh_name": "NPC_BODY_F_TORSO_01",
+      "triangles": 92,
+      "material_primitives": 1,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 203,
+      "mesh_name": "NPC_BODY_F_ARMS_01",
+      "triangles": 112,
+      "material_primitives": 1,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 204,
+      "mesh_name": "NPC_BODY_F_HANDS_01",
+      "triangles": 160,
+      "material_primitives": 2,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 205,
+      "mesh_name": "NPC_BODY_F_LEGS_01",
+      "triangles": 120,
+      "material_primitives": 1,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 301,
+      "mesh_name": "NPC_FEET_U_BOOTS_01",
+      "triangles": 176,
+      "material_primitives": 2,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 401,
+      "mesh_name": "NPC_HAIR_U_SHORT_01",
+      "triangles": 90,
+      "material_primitives": 1,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 402,
+      "mesh_name": "NPC_HAIR_U_LONG_01",
+      "triangles": 166,
+      "material_primitives": 1,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 501,
+      "mesh_name": "NPC_TORSO_U_CIVILIAN_01",
+      "triangles": 134,
+      "material_primitives": 4,
+      "degenerate_triangles": 0,
+      "morph_targets": [
+        "FemaleFit"
+      ],
+      "status": "PASS"
+    },
+    {
+      "part_index": 601,
+      "mesh_name": "NPC_ARMS_U_CIVILIAN_01",
+      "triangles": 168,
+      "material_primitives": 2,
+      "degenerate_triangles": 0,
+      "morph_targets": [
+        "FemaleFit"
+      ],
+      "status": "PASS"
+    },
+    {
+      "part_index": 502,
+      "mesh_name": "NPC_TORSO_U_ARMOR_01",
+      "triangles": 248,
+      "material_primitives": 4,
+      "degenerate_triangles": 0,
+      "morph_targets": [
+        "FemaleFit"
+      ],
+      "status": "PASS"
+    },
+    {
+      "part_index": 602,
+      "mesh_name": "NPC_ARMS_U_ARMOR_01",
+      "triangles": 168,
+      "material_primitives": 1,
+      "degenerate_triangles": 0,
+      "morph_targets": [
+        "FemaleFit"
+      ],
+      "status": "PASS"
+    },
+    {
+      "part_index": 503,
+      "mesh_name": "NPC_TORSO_U_ARCHER_01",
+      "triangles": 182,
+      "material_primitives": 5,
+      "degenerate_triangles": 0,
+      "morph_targets": [
+        "FemaleFit"
+      ],
+      "status": "PASS"
+    },
+    {
+      "part_index": 603,
+      "mesh_name": "NPC_ARMS_U_ARCHER_01",
+      "triangles": 168,
+      "material_primitives": 2,
+      "degenerate_triangles": 0,
+      "morph_targets": [
+        "FemaleFit"
+      ],
+      "status": "PASS"
+    },
+    {
+      "part_index": 504,
+      "mesh_name": "NPC_TORSO_U_MAGE_01",
+      "triangles": 202,
+      "material_primitives": 5,
+      "degenerate_triangles": 0,
+      "morph_targets": [
+        "FemaleFit"
+      ],
+      "status": "PASS"
+    },
+    {
+      "part_index": 604,
+      "mesh_name": "NPC_ARMS_U_MAGE_01",
+      "triangles": 168,
+      "material_primitives": 2,
+      "degenerate_triangles": 0,
+      "morph_targets": [
+        "FemaleFit"
+      ],
+      "status": "PASS"
+    },
+    {
+      "part_index": 505,
+      "mesh_name": "NPC_TORSO_U_SWORDSMAN_01",
+      "triangles": 158,
+      "material_primitives": 4,
+      "degenerate_triangles": 0,
+      "morph_targets": [
+        "FemaleFit"
+      ],
+      "status": "PASS"
+    },
+    {
+      "part_index": 605,
+      "mesh_name": "NPC_ARMS_U_SWORDSMAN_01",
+      "triangles": 168,
+      "material_primitives": 2,
+      "degenerate_triangles": 0,
+      "morph_targets": [
+        "FemaleFit"
+      ],
+      "status": "PASS"
+    },
+    {
+      "part_index": 701,
+      "mesh_name": "NPC_LEGS_U_TROUSERS_01",
+      "triangles": 120,
+      "material_primitives": 1,
+      "degenerate_triangles": 0,
+      "morph_targets": [
+        "FemaleFit"
+      ],
+      "status": "PASS"
+    },
+    {
+      "part_index": 702,
+      "mesh_name": "NPC_LEGS_U_MAGE_ROBE_01",
+      "triangles": 112,
+      "material_primitives": 2,
+      "degenerate_triangles": 0,
+      "morph_targets": [
+        "FemaleFit"
+      ],
+      "status": "PASS"
+    },
+    {
+      "part_index": 801,
+      "mesh_name": "NPC_BACK_U_CLOAK_01",
+      "triangles": 20,
+      "material_primitives": 1,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 802,
+      "mesh_name": "NPC_BACK_U_QUIVER_01",
+      "triangles": 172,
+      "material_primitives": 3,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 901,
+      "mesh_name": "NPC_WEAPON_U_SWORD_01",
+      "triangles": 51,
+      "material_primitives": 2,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 902,
+      "mesh_name": "NPC_WEAPON_U_BOW_01",
+      "triangles": 132,
+      "material_primitives": 2,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 903,
+      "mesh_name": "NPC_WEAPON_U_STAFF_01",
+      "triangles": 100,
+      "material_primitives": 3,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 403,
+      "mesh_name": "NPC_HAIR_U_HELMET_01",
+      "triangles": 68,
+      "material_primitives": 1,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 2001,
+      "mesh_name": "ENV_BLD_HOUSE_TIMBER_01",
+      "triangles": 364,
+      "material_primitives": 7,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 2002,
+      "mesh_name": "ENV_BLD_COTTAGE_THATCH_01",
+      "triangles": 364,
+      "material_primitives": 7,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 2003,
+      "mesh_name": "ENV_BLD_SHOP_01",
+      "triangles": 418,
+      "material_primitives": 9,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 2004,
+      "mesh_name": "ENV_BLD_WATCHTOWER_01",
+      "triangles": 224,
+      "material_primitives": 4,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 2005,
+      "mesh_name": "ENV_BLD_RUIN_ARCH_01",
+      "triangles": 124,
+      "material_primitives": 2,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 2101,
+      "mesh_name": "ENV_PROP_FENCE_2M_01",
+      "triangles": 84,
+      "material_primitives": 2,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 2102,
+      "mesh_name": "ENV_PROP_GATE_2M_01",
+      "triangles": 60,
+      "material_primitives": 2,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 2103,
+      "mesh_name": "ENV_PROP_CRATE_01",
+      "triangles": 84,
+      "material_primitives": 2,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 2104,
+      "mesh_name": "ENV_PROP_BARREL_01",
+      "triangles": 148,
+      "material_primitives": 2,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 2105,
+      "mesh_name": "ENV_PROP_WELL_01",
+      "triangles": 248,
+      "material_primitives": 6,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 2106,
+      "mesh_name": "ENV_PROP_LANTERN_POST_01",
+      "triangles": 108,
+      "material_primitives": 3,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 2107,
+      "mesh_name": "ENV_PROP_SIGNPOST_01",
+      "triangles": 44,
+      "material_primitives": 2,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 2108,
+      "mesh_name": "ENV_PROP_BENCH_01",
+      "triangles": 60,
+      "material_primitives": 2,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 2201,
+      "mesh_name": "ENV_TREE_BROADLEAF_01",
+      "triangles": 270,
+      "material_primitives": 2,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 2202,
+      "mesh_name": "ENV_TREE_PINE_01",
+      "triangles": 120,
+      "material_primitives": 2,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 2203,
+      "mesh_name": "ENV_TREE_WEATHERED_01",
+      "triangles": 270,
+      "material_primitives": 2,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 2204,
+      "mesh_name": "ENV_TREE_DEAD_01",
+      "triangles": 120,
+      "material_primitives": 1,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 2205,
+      "mesh_name": "ENV_TREE_STUMP_01",
+      "triangles": 128,
+      "material_primitives": 2,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 2301,
+      "mesh_name": "ENV_BUSH_GREEN_01",
+      "triangles": 132,
+      "material_primitives": 1,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 2302,
+      "mesh_name": "ENV_BUSH_DRY_01",
+      "triangles": 132,
+      "material_primitives": 1,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 2311,
+      "mesh_name": "ENV_GRASS_GREEN_01",
+      "triangles": 22,
+      "material_primitives": 1,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 2312,
+      "mesh_name": "ENV_GRASS_DRY_01",
+      "triangles": 22,
+      "material_primitives": 1,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 2401,
+      "mesh_name": "ENV_ROCK_SMALL_01",
+      "triangles": 66,
+      "material_primitives": 1,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 2402,
+      "mesh_name": "ENV_ROCK_MEDIUM_01",
+      "triangles": 66,
+      "material_primitives": 1,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 2403,
+      "mesh_name": "ENV_ROCK_LARGE_01",
+      "triangles": 66,
+      "material_primitives": 1,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 2404,
+      "mesh_name": "ENV_ROCK_WALL_2M_01",
+      "triangles": 120,
+      "material_primitives": 2,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    },
+    {
+      "part_index": 2109,
+      "mesh_name": "ENV_PROP_FALLEN_LOG_01",
+      "triangles": 84,
+      "material_primitives": 2,
+      "degenerate_triangles": 0,
+      "morph_targets": [],
+      "status": "PASS"
+    }
+  ]
+}

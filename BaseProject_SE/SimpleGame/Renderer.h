@@ -1,7 +1,10 @@
-﻿#pragma once
+#pragma once
 #include <string>
+#include <memory>
+class FontRenderer;
 #include <vector>
-#include <map>
+#include <fstream>
+#include <chrono>
 #include <cstdint>
 #include "Dependencies/glew.h"
 
@@ -37,13 +40,13 @@ public:
     Renderer(const Renderer&) = delete;
     Renderer& operator=(const Renderer&) = delete;
 
-    bool IsInitialized() const
-    {
-        return true;
-    }
+    bool IsInitialized() const;
 
     void Resize(int width, int height);
     void Begin();
+    void EndFrame();
+    void LogFrame(double drawMs, double swapMs);
+    void LogSummary(const std::string& summary);
     void EndScene(); // Composite the world before drawing screen-space UI.
 
     std::uint64_t FrameDrawCalls() const
@@ -65,6 +68,9 @@ public:
     void Rect(float x, float y, float w, float h, Color color);
     void Ellipse(float x, float y, float rx, float ry, Color color);
     void Text(float x, float y, const std::string& text, Color color, bool large = false);
+    float TextWidth(const std::string& text, bool large = false);
+    std::vector<std::string> WrapText(const std::string& text, float width, bool large = false);
+    std::string FitText(const std::string& text, float width, bool large = false);
     void DrawSolidRect(float x, float y, float z, float size, float r, float g, float b, float a);
 
     int Width() const
@@ -78,6 +84,8 @@ public:
     }
 
 private:
+    std::unique_ptr<FontRenderer> font_;
+    GLuint textProgram_ = 0;
     std::uint64_t frameDrawCalls_ = 0;
 
     struct MeshVertex
@@ -89,12 +97,46 @@ private:
     {
         GLuint buffer = 0;
         GLsizei count = 0;
-        std::uint64_t lastUsed = 0;
+        std::vector<MeshVertex> vertices;
     };
 
-    Mesh rectangle_, circle_, screen_;
-    std::map<std::vector<float>, Mesh> polygonCache_;
-    std::uint64_t meshClock_ = 0;
+    Mesh rectangle_, circle_, screen_, triangle_;
+
+    struct Instance
+    {
+        Point origin, edge1, edge2;
+        float r, g, b, a;
+    };
+
+    struct BatchVertex
+    {
+        Point position;
+        float r, g, b, a;
+    };
+
+    std::vector<Instance> instances_;
+    std::vector<BatchVertex> expanded_;
+    GLuint stream_ = 0, instanceProgram_ = 0, batchProgram_ = 0;
+    GLint attributes_[5] = {};
+    bool instancing_ = false;
+    static constexpr size_t BatchCapacity = 8192;
+    std::wstring dataDirectory_;
+    std::ofstream events_, framesLog_;
+    std::chrono::steady_clock::time_point logStart_;
+    std::uint64_t frameIndex_ = 0;
+    std::uint64_t meshCreates_ = 0;
+
+    struct Counters
+    {
+        std::uint64_t shapes = 0, triangles = 0, batches = 0, post = 0, textDraws = 0;
+        std::uint64_t text = 0, capacity = 0, scene = 0, end = 0, upload = 0;
+    } counters_;
+
+    void QueueTriangle(Point a, Point b, Point c, Color color);
+    void QueueMesh(const Mesh& mesh, float x, float y, float sx, float sy, Color color);
+    void Flush(const char* reason);
+    void InitializeDiagnostics();
+    Mesh LoadPrimitive(const wchar_t* name, const std::vector<MeshVertex>& expected);
     Mesh CreateMesh(const std::vector<MeshVertex>& vertices);
     void DrawMesh(const Mesh& mesh, float x, float y, float sx = 1, float sy = 1);
     void CreatePrimitives();

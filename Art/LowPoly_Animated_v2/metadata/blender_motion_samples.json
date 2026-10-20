@@ -1,0 +1,386 @@
+[
+  {
+    "rig": "NPC",
+    "clip": "Jump_Full",
+    "frame": 1,
+    "root_location": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_quaternion": [
+      1.0,
+      -1.7114272665708086e-08,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "rig": "WOLF",
+    "clip": "Jump_Full",
+    "frame": 1,
+    "root_location": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_quaternion": [
+      1.0,
+      -1.7114272665708086e-08,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "rig": "DEER",
+    "clip": "Jump_Full",
+    "frame": 1,
+    "root_location": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_quaternion": [
+      1.0,
+      -1.7114272665708086e-08,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "rig": "BOSS_MAGE",
+    "clip": "Jump_Full",
+    "frame": 1,
+    "root_location": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_quaternion": [
+      1.0,
+      -1.7114272665708086e-08,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "rig": "NPC",
+    "clip": "Jump_Full",
+    "frame": 25,
+    "root_location": [
+      0.0,
+      0.6000000238418579,
+      0.0
+    ],
+    "root_quaternion": [
+      1.0,
+      -1.7114272665708086e-08,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "rig": "WOLF",
+    "clip": "Jump_Full",
+    "frame": 25,
+    "root_location": [
+      0.0,
+      0.47999998927116394,
+      0.0
+    ],
+    "root_quaternion": [
+      1.0,
+      -1.7114272665708086e-08,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "rig": "DEER",
+    "clip": "Jump_Full",
+    "frame": 25,
+    "root_location": [
+      0.0,
+      0.6119999885559082,
+      0.0
+    ],
+    "root_quaternion": [
+      1.0,
+      -1.7114272665708086e-08,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "rig": "BOSS_MAGE",
+    "clip": "Jump_Full",
+    "frame": 25,
+    "root_location": [
+      0.0,
+      0.7200000286102295,
+      0.0
+    ],
+    "root_quaternion": [
+      1.0,
+      -1.7114272665708086e-08,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "rig": "NPC",
+    "clip": "Jump_Full",
+    "frame": 49,
+    "root_location": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_quaternion": [
+      1.0,
+      -1.7114272665708086e-08,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "rig": "WOLF",
+    "clip": "Jump_Full",
+    "frame": 49,
+    "root_location": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_quaternion": [
+      1.0,
+      -1.7114272665708086e-08,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "rig": "DEER",
+    "clip": "Jump_Full",
+    "frame": 49,
+    "root_location": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_quaternion": [
+      1.0,
+      -1.7114272665708086e-08,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "rig": "BOSS_MAGE",
+    "clip": "Jump_Full",
+    "frame": 49,
+    "root_location": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_quaternion": [
+      1.0,
+      -1.7114272665708086e-08,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "rig": "NPC",
+    "clip": "Turn_R_90",
+    "frame": 1,
+    "root_location": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_quaternion": [
+      1.0,
+      -1.7114272665708086e-08,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "rig": "WOLF",
+    "clip": "Turn_R_90",
+    "frame": 1,
+    "root_location": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_quaternion": [
+      1.0,
+      -1.7114272665708086e-08,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "rig": "DEER",
+    "clip": "Turn_R_90",
+    "frame": 1,
+    "root_location": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_quaternion": [
+      1.0,
+      -1.7114272665708086e-08,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "rig": "BOSS_MAGE",
+    "clip": "Turn_R_90",
+    "frame": 1,
+    "root_location": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_quaternion": [
+      1.0,
+      -1.7114272665708086e-08,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "rig": "NPC",
+    "clip": "Turn_R_90",
+    "frame": 37,
+    "root_location": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_quaternion": [
+      0.9238795638084412,
+      -4.322981439486284e-08,
+      0.3826834559440613,
+      0.0
+    ]
+  },
+  {
+    "rig": "WOLF",
+    "clip": "Turn_R_90",
+    "frame": 37,
+    "root_location": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_quaternion": [
+      0.9238795638084412,
+      -4.322981439486284e-08,
+      0.3826834559440613,
+      0.0
+    ]
+  },
+  {
+    "rig": "DEER",
+    "clip": "Turn_R_90",
+    "frame": 37,
+    "root_location": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_quaternion": [
+      0.9238795638084412,
+      -4.322981439486284e-08,
+      0.3826834559440613,
+      0.0
+    ]
+  },
+  {
+    "rig": "BOSS_MAGE",
+    "clip": "Turn_R_90",
+    "frame": 37,
+    "root_location": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_quaternion": [
+      0.9238795638084412,
+      -4.322981439486284e-08,
+      0.3826834559440613,
+      0.0
+    ]
+  },
+  {
+    "rig": "NPC",
+    "clip": "Turn_R_90",
+    "frame": 73,
+    "root_location": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_quaternion": [
+      0.70710688829422,
+      -8.429368136830817e-08,
+      0.7071066498756409,
+      0.0
+    ]
+  },
+  {
+    "rig": "WOLF",
+    "clip": "Turn_R_90",
+    "frame": 73,
+    "root_location": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_quaternion": [
+      0.70710688829422,
+      -8.429368136830817e-08,
+      0.7071066498756409,
+      0.0
+    ]
+  },
+  {
+    "rig": "DEER",
+    "clip": "Turn_R_90",
+    "frame": 73,
+    "root_location": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_quaternion": [
+      0.70710688829422,
+      -8.429368136830817e-08,
+      0.7071066498756409,
+      0.0
+    ]
+  },
+  {
+    "rig": "BOSS_MAGE",
+    "clip": "Turn_R_90",
+    "frame": 73,
+    "root_location": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_quaternion": [
+      0.70710688829422,
+      -8.429368136830817e-08,
+      0.7071066498756409,
+      0.0
+    ]
+  }
+]

@@ -1,0 +1,523 @@
+{
+  "schema_version": 1,
+  "slots": [
+    "head",
+    "torso",
+    "arms",
+    "hands",
+    "legs",
+    "feet",
+    "hair",
+    "back",
+    "weapon_r",
+    "weapon_l"
+  ],
+  "presets": [
+    {
+      "npc_id": "NPC_M_SHORT_CIVILIAN_01",
+      "body_type": "M",
+      "role": "CIVILIAN",
+      "parts": {
+        "head": 101,
+        "torso": 501,
+        "arms": 601,
+        "hands": 104,
+        "legs": 701,
+        "feet": 301,
+        "hair": 401,
+        "back": 0,
+        "weapon_r": 0,
+        "weapon_l": 0
+      },
+      "palette_indices": {
+        "skin": 0,
+        "hair": 0,
+        "cloth": 0
+      },
+      "morph_weights": {
+        "FemaleFit": 0.0
+      }
+    },
+    {
+      "npc_id": "NPC_M_SHORT_ARMOR_01",
+      "body_type": "M",
+      "role": "ARMOR",
+      "parts": {
+        "head": 101,
+        "torso": 502,
+        "arms": 602,
+        "hands": 104,
+        "legs": 701,
+        "feet": 301,
+        "hair": 401,
+        "back": 0,
+        "weapon_r": 901,
+        "weapon_l": 0
+      },
+      "palette_indices": {
+        "skin": 0,
+        "hair": 0,
+        "cloth": 1
+      },
+      "morph_weights": {
+        "FemaleFit": 0.0
+      }
+    },
+    {
+      "npc_id": "NPC_M_SHORT_ARCHER_01",
+      "body_type": "M",
+      "role": "ARCHER",
+      "parts": {
+        "head": 101,
+        "torso": 503,
+        "arms": 603,
+        "hands": 104,
+        "legs": 701,
+        "feet": 301,
+        "hair": 401,
+        "back": 802,
+        "weapon_r": 0,
+        "weapon_l": 902
+      },
+      "palette_indices": {
+        "skin": 0,
+        "hair": 0,
+        "cloth": 2
+      },
+      "morph_weights": {
+        "FemaleFit": 0.0
+      }
+    },
+    {
+      "npc_id": "NPC_M_SHORT_MAGE_01",
+      "body_type": "M",
+      "role": "MAGE",
+      "parts": {
+        "head": 101,
+        "torso": 504,
+        "arms": 604,
+        "hands": 104,
+        "legs": 702,
+        "feet": 301,
+        "hair": 401,
+        "back": 801,
+        "weapon_r": 903,
+        "weapon_l": 0
+      },
+      "palette_indices": {
+        "skin": 0,
+        "hair": 0,
+        "cloth": 3
+      },
+      "morph_weights": {
+        "FemaleFit": 0.0
+      }
+    },
+    {
+      "npc_id": "NPC_M_SHORT_SWORDSMAN_01",
+      "body_type": "M",
+      "role": "SWORDSMAN",
+      "parts": {
+        "head": 101,
+        "torso": 505,
+        "arms": 605,
+        "hands": 104,
+        "legs": 701,
+        "feet": 301,
+        "hair": 401,
+        "back": 801,
+        "weapon_r": 901,
+        "weapon_l": 0
+      },
+      "palette_indices": {
+        "skin": 0,
+        "hair": 0,
+        "cloth": 4
+      },
+      "morph_weights": {
+        "FemaleFit": 0.0
+      }
+    },
+    {
+      "npc_id": "NPC_M_LONG_CIVILIAN_01",
+      "body_type": "M",
+      "role": "CIVILIAN",
+      "parts": {
+        "head": 101,
+        "torso": 501,
+        "arms": 601,
+        "hands": 104,
+        "legs": 701,
+        "feet": 301,
+        "hair": 402,
+        "back": 0,
+        "weapon_r": 0,
+        "weapon_l": 0
+      },
+      "palette_indices": {
+        "skin": 0,
+        "hair": 1,
+        "cloth": 0
+      },
+      "morph_weights": {
+        "FemaleFit": 0.0
+      }
+    },
+    {
+      "npc_id": "NPC_M_LONG_ARMOR_01",
+      "body_type": "M",
+      "role": "ARMOR",
+      "parts": {
+        "head": 101,
+        "torso": 502,
+        "arms": 602,
+        "hands": 104,
+        "legs": 701,
+        "feet": 301,
+        "hair": 402,
+        "back": 0,
+        "weapon_r": 901,
+        "weapon_l": 0
+      },
+      "palette_indices": {
+        "skin": 0,
+        "hair": 1,
+        "cloth": 1
+      },
+      "morph_weights": {
+        "FemaleFit": 0.0
+      }
+    },
+    {
+      "npc_id": "NPC_M_LONG_ARCHER_01",
+      "body_type": "M",
+      "role": "ARCHER",
+      "parts": {
+        "head": 101,
+        "torso": 503,
+        "arms": 603,
+        "hands": 104,
+        "legs": 701,
+        "feet": 301,
+        "hair": 402,
+        "back": 802,
+        "weapon_r": 0,
+        "weapon_l": 902
+      },
+      "palette_indices": {
+        "skin": 0,
+        "hair": 1,
+        "cloth": 2
+      },
+      "morph_weights": {
+        "FemaleFit": 0.0
+      }
+    },
+    {
+      "npc_id": "NPC_M_LONG_MAGE_01",
+      "body_type": "M",
+      "role": "MAGE",
+      "parts": {
+        "head": 101,
+        "torso": 504,
+        "arms": 604,
+        "hands": 104,
+        "legs": 702,
+        "feet": 301,
+        "hair": 402,
+        "back": 801,
+        "weapon_r": 903,
+        "weapon_l": 0
+      },
+      "palette_indices": {
+        "skin": 0,
+        "hair": 1,
+        "cloth": 3
+      },
+      "morph_weights": {
+        "FemaleFit": 0.0
+      }
+    },
+    {
+      "npc_id": "NPC_M_LONG_SWORDSMAN_01",
+      "body_type": "M",
+      "role": "SWORDSMAN",
+      "parts": {
+        "head": 101,
+        "torso": 505,
+        "arms": 605,
+        "hands": 104,
+        "legs": 701,
+        "feet": 301,
+        "hair": 402,
+        "back": 801,
+        "weapon_r": 901,
+        "weapon_l": 0
+      },
+      "palette_indices": {
+        "skin": 0,
+        "hair": 1,
+        "cloth": 4
+      },
+      "morph_weights": {
+        "FemaleFit": 0.0
+      }
+    },
+    {
+      "npc_id": "NPC_F_SHORT_CIVILIAN_01",
+      "body_type": "F",
+      "role": "CIVILIAN",
+      "parts": {
+        "head": 201,
+        "torso": 501,
+        "arms": 601,
+        "hands": 204,
+        "legs": 701,
+        "feet": 301,
+        "hair": 401,
+        "back": 0,
+        "weapon_r": 0,
+        "weapon_l": 0
+      },
+      "palette_indices": {
+        "skin": 1,
+        "hair": 0,
+        "cloth": 0
+      },
+      "morph_weights": {
+        "FemaleFit": 1.0
+      }
+    },
+    {
+      "npc_id": "NPC_F_SHORT_ARMOR_01",
+      "body_type": "F",
+      "role": "ARMOR",
+      "parts": {
+        "head": 201,
+        "torso": 502,
+        "arms": 602,
+        "hands": 204,
+        "legs": 701,
+        "feet": 301,
+        "hair": 401,
+        "back": 0,
+        "weapon_r": 901,
+        "weapon_l": 0
+      },
+      "palette_indices": {
+        "skin": 1,
+        "hair": 0,
+        "cloth": 1
+      },
+      "morph_weights": {
+        "FemaleFit": 1.0
+      }
+    },
+    {
+      "npc_id": "NPC_F_SHORT_ARCHER_01",
+      "body_type": "F",
+      "role": "ARCHER",
+      "parts": {
+        "head": 201,
+        "torso": 503,
+        "arms": 603,
+        "hands": 204,
+        "legs": 701,
+        "feet": 301,
+        "hair": 401,
+        "back": 802,
+        "weapon_r": 0,
+        "weapon_l": 902
+      },
+      "palette_indices": {
+        "skin": 1,
+        "hair": 0,
+        "cloth": 2
+      },
+      "morph_weights": {
+        "FemaleFit": 1.0
+      }
+    },
+    {
+      "npc_id": "NPC_F_SHORT_MAGE_01",
+      "body_type": "F",
+      "role": "MAGE",
+      "parts": {
+        "head": 201,
+        "torso": 504,
+        "arms": 604,
+        "hands": 204,
+        "legs": 702,
+        "feet": 301,
+        "hair": 401,
+        "back": 801,
+        "weapon_r": 903,
+        "weapon_l": 0
+      },
+      "palette_indices": {
+        "skin": 1,
+        "hair": 0,
+        "cloth": 3
+      },
+      "morph_weights": {
+        "FemaleFit": 1.0
+      }
+    },
+    {
+      "npc_id": "NPC_F_SHORT_SWORDSMAN_01",
+      "body_type": "F",
+      "role": "SWORDSMAN",
+      "parts": {
+        "head": 201,
+        "torso": 505,
+        "arms": 605,
+        "hands": 204,
+        "legs": 701,
+        "feet": 301,
+        "hair": 401,
+        "back": 801,
+        "weapon_r": 901,
+        "weapon_l": 0
+      },
+      "palette_indices": {
+        "skin": 1,
+        "hair": 0,
+        "cloth": 4
+      },
+      "morph_weights": {
+        "FemaleFit": 1.0
+      }
+    },
+    {
+      "npc_id": "NPC_F_LONG_CIVILIAN_01",
+      "body_type": "F",
+      "role": "CIVILIAN",
+      "parts": {
+        "head": 201,
+        "torso": 501,
+        "arms": 601,
+        "hands": 204,
+        "legs": 701,
+        "feet": 301,
+        "hair": 402,
+        "back": 0,
+        "weapon_r": 0,
+        "weapon_l": 0
+      },
+      "palette_indices": {
+        "skin": 1,
+        "hair": 1,
+        "cloth": 0
+      },
+      "morph_weights": {
+        "FemaleFit": 1.0
+      }
+    },
+    {
+      "npc_id": "NPC_F_LONG_ARMOR_01",
+      "body_type": "F",
+      "role": "ARMOR",
+      "parts": {
+        "head": 201,
+        "torso": 502,
+        "arms": 602,
+        "hands": 204,
+        "legs": 701,
+        "feet": 301,
+        "hair": 402,
+        "back": 0,
+        "weapon_r": 901,
+        "weapon_l": 0
+      },
+      "palette_indices": {
+        "skin": 1,
+        "hair": 1,
+        "cloth": 1
+      },
+      "morph_weights": {
+        "FemaleFit": 1.0
+      }
+    },
+    {
+      "npc_id": "NPC_F_LONG_ARCHER_01",
+      "body_type": "F",
+      "role": "ARCHER",
+      "parts": {
+        "head": 201,
+        "torso": 503,
+        "arms": 603,
+        "hands": 204,
+        "legs": 701,
+        "feet": 301,
+        "hair": 402,
+        "back": 802,
+        "weapon_r": 0,
+        "weapon_l": 902
+      },
+      "palette_indices": {
+        "skin": 1,
+        "hair": 1,
+        "cloth": 2
+      },
+      "morph_weights": {
+        "FemaleFit": 1.0
+      }
+    },
+    {
+      "npc_id": "NPC_F_LONG_MAGE_01",
+      "body_type": "F",
+      "role": "MAGE",
+      "parts": {
+        "head": 201,
+        "torso": 504,
+        "arms": 604,
+        "hands": 204,
+        "legs": 702,
+        "feet": 301,
+        "hair": 402,
+        "back": 801,
+        "weapon_r": 903,
+        "weapon_l": 0
+      },
+      "palette_indices": {
+        "skin": 1,
+        "hair": 1,
+        "cloth": 3
+      },
+      "morph_weights": {
+        "FemaleFit": 1.0
+      }
+    },
+    {
+      "npc_id": "NPC_F_LONG_SWORDSMAN_01",
+      "body_type": "F",
+      "role": "SWORDSMAN",
+      "parts": {
+        "head": 201,
+        "torso": 505,
+        "arms": 605,
+        "hands": 204,
+        "legs": 701,
+        "feet": 301,
+        "hair": 402,
+        "back": 801,
+        "weapon_r": 901,
+        "weapon_l": 0
+      },
+      "palette_indices": {
+        "skin": 1,
+        "hair": 1,
+        "cloth": 4
+      },
+      "morph_weights": {
+        "FemaleFit": 1.0
+      }
+    }
+  ],
+  "rig_id": "NPC",
+  "rig_name": "RIG_NPC_HUMANOID",
+  "part_path": "npc/parts/{mesh_name}.glb",
+  "animation_source": "npc/examples/NPC_M_SHORT_CIVILIAN_01_RIGGED.glb",
+  "skeleton_side_rule": "Anatomical L=+X; v1 slot weapon_r was authored +X and is weighted to hand_L; use explicit part socket mapping, not suffix assumptions.",
+  "source_version": "LowPoly_Medieval_v1"
+}
