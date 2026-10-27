@@ -159,6 +159,10 @@
     <Text Include="..\..\PROTOTYPE_README.txt" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="AssetJson.h" />
+    <ClInclude Include="AssetMath.h" />
+    <ClInclude Include="GltfLoader.h" />
+    <ClInclude Include="ArtLibrary.h" />
     <ClInclude Include="MonitoringServer.h" />
     <ClInclude Include="FontRenderer.h" />
     <ClInclude Include="GameUI.h" />
@@ -177,6 +181,10 @@
     <ClCompile Include="FontRenderer.cpp" />
     <ClCompile Include="GameMonitoring.cpp"></ClCompile>
     <ClCompile Include="MonitoringServer.cpp"></ClCompile>
+    <ClCompile Include="AssetJson.cpp" />
+    <ClCompile Include="GltfLoader.cpp" />
+    <ClCompile Include="ArtLibrary.cpp" />
+    <ClCompile Include="GameArt.cpp" />
     <ClCompile Include="GameSettlements.cpp" />
     <ClCompile Include="GameSettlementPersistence.cpp" />
     <ClCompile Include="GameCitizenGoals.cpp" />
@@ -206,6 +214,8 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <None Include="Shaders\Art.vs" />
+    <None Include="Shaders\Art.fs" />
     <None Include="Shaders\Text.vs" />
     <None Include="Shaders\Text.fs" />
     <None Include="Shaders\Fullscreen.vs" />
@@ -239,6 +249,14 @@
   </ItemGroup>
   <Target Name="CopyMonitoringDashboard" AfterTargets="Build">
     <Copy SourceFiles="$(ProjectDir)Monitor\index.html" DestinationFolder="$(OutDir)Monitor" SkipUnchangedFiles="true" />
+  </Target>
+  <ItemGroup>
+    <RuntimeArt Include="$(ProjectDir)..\..\Art\**\*.glb;$(ProjectDir)..\..\Art\**\*.json" />
+    <UpToDateCheckInput Include="@(RuntimeArt)" />
+    <UpToDateCheckOutput Include="@(RuntimeArt->'$(OutDir)Art\%(RecursiveDir)%(Filename)%(Extension)')" />
+  </ItemGroup>
+  <Target Name="CopyRuntimeArt" AfterTargets="Build">
+    <Copy SourceFiles="@(RuntimeArt)" DestinationFiles="@(RuntimeArt->'$(OutDir)Art\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
 </Project>
 

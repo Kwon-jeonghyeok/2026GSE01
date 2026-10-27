@@ -82,7 +82,9 @@ namespace ash
         Ground,
         Tree,
         Altar,
-        House
+        House,
+        Prop,
+        Wildlife
     };
 
     class EnvironmentActor final : public Actor
@@ -93,6 +95,7 @@ namespace ash
         std::uint64_t owner = 0;
         int tile = 0;
         int variant = 0;
+        int assetPart = 0;
         bool road = false;
         bool grass = false;
         float shade = 0;

@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "Renderer.h"
 #include "FontRenderer.h"
+#include "ArtLibrary.h"
 #include "Dependencies/freeglut.h"
 #include <cmath>
 #include <iostream>
@@ -148,10 +149,18 @@ Renderer::Renderer(int w, int h) : width_(w > 0 ? w : 1), height_(h > 0 ? h : 1)
         CreateTargets();
     if (!ready_)
         std::cerr << "HDR unavailable: using original direct renderer.\n";
+    art_.reset(new art::ArtLibrary(Program(L"Art.vs", L"Art.fs"),
+                                   instancing_,
+                                   [this](const std::string& line)
+                                   {
+                                       std::cout << line << '\n';
+                                       events_ << line << '\n';
+                                   }));
 }
 
 Renderer::~Renderer()
 {
+    art_.reset();
     font_.reset();
     if (textProgram_)
         glDeleteProgram(textProgram_);
@@ -174,6 +183,11 @@ Renderer::~Renderer()
 void Renderer::ReleaseTargets()
 {
     // All resources must be released while the GLUT context is still alive.
+    if (artDepth_)
+    {
+        glDeleteRenderbuffers(1, &artDepth_);
+        artDepth_ = 0;
+    }
     if (framebuffers_[0])
         glDeleteFramebuffers(5, framebuffers_);
     if (textures_[0])
@@ -195,6 +209,10 @@ void Renderer::CreateTargets()
     glGetIntegerv(GL_MAX_TEXTURE_SIZE, &limit);
     if (width_ > limit || height_ > limit)
         return;
+    glGenRenderbuffers(1, &artDepth_);
+    glBindRenderbuffer(GL_RENDERBUFFER, artDepth_);
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, width_, height_);
+    glBindRenderbuffer(GL_RENDERBUFFER, 0);
     glGenFramebuffers(5, framebuffers_);
     glGenTextures(5, textures_);
     const int halfW = (width_ + 1) / 2, halfH = (height_ + 1) / 2;
@@ -218,6 +236,9 @@ void Renderer::CreateTargets()
         glBindFramebuffer(GL_FRAMEBUFFER, framebuffers_[i]);
         glFramebufferTexture2D(
             GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, textures_[i], 0);
+        if (i == 0)
+            glFramebufferRenderbuffer(
+                GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, artDepth_);
         glDrawBuffer(GL_COLOR_ATTACHMENT0);
         glReadBuffer(GL_COLOR_ATTACHMENT0);
         if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
@@ -249,6 +270,8 @@ void Renderer::Resize(int w, int h)
 void Renderer::Begin()
 {
     frameDrawCalls_ = 0;
+    if (art_)
+        art_->BeginFrame();
     counters_ = Counters{};
     meshCreates_ = 0;
     drawingScene_ = ready_ && effects_.enabled;
@@ -263,7 +286,9 @@ void Renderer::Begin()
         glClearColor(std::pow(.055f, 2.2f), std::pow(.075f, 2.2f), std::pow(.087f, 2.2f), 1);
     else
         glClearColor(.055f, .075f, .087f, 1);
-    glClear(GL_COLOR_BUFFER_BIT);
+    glDepthMask(GL_TRUE);
+    glClearDepth(1);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glUseProgram(drawingScene_ ? sceneProgram_ : 0);
     glDisable(GL_DEPTH_TEST);
     glDisable(GL_CULL_FACE);
@@ -308,6 +333,7 @@ void Renderer::Filter(GLuint source, int destination, float dx, float dy, int mo
 void Renderer::EndScene()
 {
     Flush("scene");
+    FlushArt();
     if (!drawingScene_)
         return;
     glDisable(GL_BLEND);
@@ -457,6 +483,7 @@ std::string Renderer::FitText(const std::string& text, float width, bool large)
 void Renderer::Text(float x, float y, const std::string& text, Color color, bool large)
 {
     Flush("text");
+    FlushArt();
     if (drawingScene_)
     {
         color.r = std::pow(std::max(0.f, color.r), 2.2f);
@@ -509,6 +536,8 @@ void Renderer::Flush(const char* reason)
         ++counters_.text;
     else if (std::strcmp(reason, "capacity") == 0)
         ++counters_.capacity;
+    else if (std::strcmp(reason, "asset") == 0)
+        ++counters_.artFlush;
     else if (std::strcmp(reason, "scene") == 0)
         ++counters_.scene;
     else
@@ -594,6 +623,7 @@ void Renderer::Flush(const char* reason)
 void Renderer::EndFrame()
 {
     Flush("end");
+    FlushArt();
 }
 
 void Renderer::InitializeDiagnostics()
@@ -621,7 +651,7 @@ void Renderer::InitializeDiagnostics()
     if (!events_ || !framesLog_)
         std::cerr << "[Renderer] Cannot open performance logs.\n";
     std::wcout << L"[Renderer] Analysis logs: " << session.str() << L".{log,csv}\n";
-    events_ << "schema=2 renderer=ordered-triangle-batch-korean-ui-v2\nvendor="
+    events_ << "schema=3 renderer=ordered-triangle-and-gltf-skin-v1\nvendor="
             << glGetString(GL_VENDOR) << "\ngpu=" << glGetString(GL_RENDERER)
             << "\ngl=" << glGetString(GL_VERSION)
             << "\nBuffer strategy: 4 immutable primitives + 2 reusable streams; no per-frame mesh "
@@ -629,7 +659,7 @@ void Renderer::InitializeDiagnostics()
     framesLog_ << "frame,elapsed_s,width,height,hdr,instancing,draw_calls,batch_calls,post_calls,"
                   "shape_requests,triangle_instances,upload_bytes,flush_text,flush_capacity,flush_"
                   "scene,flush_end,draw_cpu_ms,swap_cpu_ms,exposure,bloom,vignette,edge_blur,mesh_"
-                  "creates,text_draw_calls\n";
+                  "creates,text_draw_calls,art_draw_calls,art_triangles,flush_art\n";
 }
 
 Renderer::Mesh Renderer::LoadPrimitive(const wchar_t* name, const std::vector<MeshVertex>& expected)
@@ -697,14 +727,18 @@ void Renderer::LogFrame(double drawMs, double swapMs)
                << counters_.scene << ',' << counters_.end << ',' << drawMs << ',' << swapMs << ','
                << effects_.exposure << ',' << effects_.bloomStrength << ','
                << effects_.vignetteStrength << ',' << effects_.edgeBlurStrength << ','
-               << meshCreates_ << ',' << counters_.textDraws << '\n';
+               << meshCreates_ << ',' << counters_.textDraws << ',' << counters_.artDraws << ','
+               << counters_.artTriangles << ',' << counters_.artFlush << '\n';
     if (frameIndex_ % 60 == 0)
     {
         framesLog_.flush();
         events_.flush();
         std::cout << "[Batch] shapes=" << counters_.shapes << " triangles=" << counters_.triangles
                   << " batches=" << counters_.batches << " post=" << counters_.post
-                  << " text=" << counters_.textDraws << " upload_bytes=" << counters_.upload
+                  << " art_draws=" << counters_.artDraws
+                  << " art_triangles=" << counters_.artTriangles
+                  << " flush_art=" << counters_.artFlush << " text=" << counters_.textDraws
+                  << " upload_bytes=" << counters_.upload
                   << " flush(text/capacity/scene/end)=" << counters_.text << '/'
                   << counters_.capacity << '/' << counters_.scene << '/' << counters_.end << '\n';
     }
@@ -723,4 +757,25 @@ void Renderer::LogSummary(const std::string& summary)
             reported = true;
         }
     }
+}
+
+bool Renderer::DrawArt(const art::Request& request)
+{
+    if (!art_ || !art_->Ready())
+        return false;
+    Flush("asset");
+    return art_->Submit(request);
+}
+
+void Renderer::FlushArt()
+{
+    if (!art_)
+        return;
+    const auto stats = art_->Flush(width_, height_, drawingScene_);
+    frameDrawCalls_ += stats.calls;
+    counters_.artDraws += stats.calls;
+    counters_.artTriangles += stats.triangles;
+    counters_.upload += stats.bytes;
+    meshCreates_ += stats.created;
+    glUseProgram(drawingScene_ ? sceneProgram_ : 0);
 }

@@ -19,7 +19,8 @@ namespace ash
 
     void PlayerActor::Draw(Game& game, Renderer& r, const Position& world) const
     {
-        game.Person(r, game.Project(world, r), Color(.63f, .40f, .23f), true);
+        if (!game.DrawPlayerArt(r, world))
+            game.Person(r, game.Project(world, r), Color(.63f, .40f, .23f), true);
     }
 
     void Game::UpdatePlayer(double dt)
@@ -317,12 +318,13 @@ namespace ash
     {
         Point q = game.Project(world, r);
         const bool hostile = social.role == SocialRole::Raider || social.role == SocialRole::Outlaw;
-        game.Person(r,
-                    q,
-                    hostile                            ? Color(.55f, .27f, .25f)
-                    : social.role == SocialRole::Guard ? Color(.38f, .45f, .65f)
-                                                       : Color(.32f, .43f, .47f),
-                    false);
+        if (!game.DrawCitizenArt(r, *this, world))
+            game.Person(r,
+                        q,
+                        hostile                            ? Color(.55f, .27f, .25f)
+                        : social.role == SocialRole::Guard ? Color(.38f, .45f, .65f)
+                                                           : Color(.32f, .43f, .47f),
+                        false);
         ui::Center(r,
                    q.x,
                    q.y - 76,

@@ -21,6 +21,10 @@
     <Text Include="..\..\PROTOTYPE_README.txt" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="AssetJson.h" />
+    <ClInclude Include="AssetMath.h" />
+    <ClInclude Include="GltfLoader.h" />
+    <ClInclude Include="ArtLibrary.h" />
     <ClInclude Include="MonitoringServer.h" />
     <ClInclude Include="FontRenderer.h"><Filter>헤더 파일</Filter></ClInclude>
     <ClInclude Include="GameUI.h"><Filter>헤더 파일</Filter></ClInclude>
@@ -40,6 +44,10 @@
     <ClCompile Include="FontRenderer.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="GameMonitoring.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="MonitoringServer.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="AssetJson.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="GltfLoader.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="ArtLibrary.cpp"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="GameArt.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="GameSettlements.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="GameSettlementPersistence.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="GameCitizenGoals.cpp"><Filter>소스 파일</Filter></ClCompile>
@@ -62,6 +70,8 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <None Include="Shaders\Art.vs" />
+    <None Include="Shaders\Art.fs" />
     <None Include="Shaders\Text.vs"><Filter>소스 파일</Filter></None>
     <None Include="Shaders\Text.fs"><Filter>소스 파일</Filter></None>
     <None Include="Shaders\SolidRect.fs">

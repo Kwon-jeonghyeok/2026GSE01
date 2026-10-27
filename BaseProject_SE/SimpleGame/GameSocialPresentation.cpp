@@ -194,7 +194,7 @@ namespace ash
         }
         r.Text(x + 26,
                y + height - 67,
-               "T 자동 공격 · N 새 세계 · K 생애 종료 (기록 창을 닫은 뒤)",
+               "T 자동 공격 · V 점프 · N 새 세계 · K 생애 종료 (기록 창을 닫은 뒤)",
                ui::Muted());
         r.Text(x + 26,
                y + height - 43,

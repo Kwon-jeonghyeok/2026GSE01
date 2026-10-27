@@ -202,6 +202,7 @@ namespace ash
         std::vector<std::shared_ptr<ProjectileActor>> projectiles_;
         double shotCooldown_ = 0;
         double levelFlash_ = 0;
+        double jumpAnim_ = 0;
         bool autoFire_ = true;
         bool newGamePrompt_ = false;
         void NewGame();
@@ -238,6 +239,14 @@ namespace ash
         void Talk(int topic);
         void Load();
         Point Project(const Position& p, const Renderer& r, float z = 0) const;
+        bool DrawPlayerArt(Renderer& r, const Position& world);
+        bool DrawCitizenArt(Renderer& r, const NPCActor& npc, const Position& world);
+        bool DrawMonsterArt(Renderer& r, const EnemyActor& enemy, const Position& world);
+        bool DrawEnvironmentArt(Renderer& r,
+                                const Position& world,
+                                int part,
+                                bool wildlife = false,
+                                float emission = 1);
         void Tree(Renderer& r, Point p, int variant);
         void Person(Renderer& r, Point p, Color cloak, bool player, bool enemy = false);
         void House(Renderer& r, Point p);

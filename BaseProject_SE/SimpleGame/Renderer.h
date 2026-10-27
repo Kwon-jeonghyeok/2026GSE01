@@ -2,6 +2,13 @@
 #include <string>
 #include <memory>
 class FontRenderer;
+
+namespace art
+{
+    class ArtLibrary;
+    struct Request;
+} // namespace art
+
 #include <vector>
 #include <fstream>
 #include <chrono>
@@ -64,6 +71,8 @@ public:
         return ready_;
     }
 
+    bool DrawArt(const art::Request& request);
+    void FlushArt();
     void Polygon(const std::vector<Point>& points, Color color);
     void Rect(float x, float y, float w, float h, Color color);
     void Ellipse(float x, float y, float rx, float ry, Color color);
@@ -85,6 +94,7 @@ public:
 
 private:
     std::unique_ptr<FontRenderer> font_;
+    std::unique_ptr<art::ArtLibrary> art_;
     GLuint textProgram_ = 0;
     std::uint64_t frameDrawCalls_ = 0;
 
@@ -128,6 +138,7 @@ private:
 
     struct Counters
     {
+        std::uint64_t artDraws = 0, artTriangles = 0, artFlush = 0;
         std::uint64_t shapes = 0, triangles = 0, batches = 0, post = 0, textDraws = 0;
         std::uint64_t text = 0, capacity = 0, scene = 0, end = 0, upload = 0;
     } counters_;
@@ -144,6 +155,7 @@ private:
     int width_, height_;
     PostProcessSettings effects_;
     bool supported_ = false, ready_ = false, drawingScene_ = false;
+    GLuint artDepth_ = 0;
     GLuint framebuffers_[5] = {}, textures_[5] = {};
     GLuint sceneProgram_ = 0, filterProgram_ = 0, compositeProgram_ = 0;
     void ReleaseTargets();

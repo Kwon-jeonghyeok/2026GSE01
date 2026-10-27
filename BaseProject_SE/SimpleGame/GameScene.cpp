@@ -64,16 +64,49 @@ namespace ash
                                                    entry.first.second * Side + y);
                     floor->grass = floor->tile == 0 && h % 7 == 0 && !floor->road;
                     ActorId tileId = scene_.Add(floor, parent);
+                    if (floor->tile == 0 && !floor->road && (floor->grass || h % 37 == 0))
+                    {
+                        auto prop = std::make_shared<EnvironmentActor>();
+                        prop->name = "ArtNature";
+                        prop->kind = EnvironmentKind::Prop;
+                        prop->assetPart = floor->grass ? -4 : 0;
+                        scene_.Add(prop, tileId);
+                    }
                     if (floor->tile == 1)
                     {
                         auto tree = std::make_shared<EnvironmentActor>();
                         tree->name = "Tree";
                         tree->kind = EnvironmentKind::Tree;
-                        tree->variant = int(h % 3);
+                        tree->variant = int(h % 4);
                         scene_.Add(tree,
                                    tileId); // Inherits this tile's local position and chunk origin.
                     }
                 }
+            if (!IsVillage(entry.first) && Hash(entry.first.first, entry.first.second) % 7 == 0)
+            {
+                auto animal = std::make_shared<EnvironmentActor>();
+                animal->name = "Wildlife";
+                animal->kind = EnvironmentKind::Wildlife;
+                animal->pos.x = 11.5;
+                animal->pos.y = 10.5;
+                scene_.Add(animal, parent);
+            }
+            if (society_.villages.count(entry.first))
+            {
+                const int ids[] = {2103, 2104, 2108, 2107, 2102, 2101, 2004};
+                const double xs[] = {3.5, 6.5, 11.5, 10.5, 1.5, 1.5, 14.5};
+                const double ys[] = {10.5, 10.5, 10.5, 3.5, 8.5, 10.5, 1.5};
+                for (int i = 0; i < 7; ++i)
+                {
+                    auto prop = std::make_shared<EnvironmentActor>();
+                    prop->name = "VillageProp";
+                    prop->kind = EnvironmentKind::Prop;
+                    prop->assetPart = ids[i];
+                    prop->pos.x = xs[i];
+                    prop->pos.y = ys[i];
+                    scene_.Add(prop, parent);
+                }
+            }
             auto altar = std::make_shared<EnvironmentActor>();
             altar->name = "Altar";
             altar->kind = EnvironmentKind::Altar;
@@ -175,10 +208,23 @@ namespace ash
                 r.Rect(q.x, q.y, 3, 2, Color(.36f, .39f, .29f));
         }
         else if (kind == EnvironmentKind::Tree)
-            game.Tree(r, q, variant);
+        {
+            if (!game.DrawEnvironmentArt(r, world, -1))
+                game.Tree(r, q, variant);
+        }
+        else if (kind == EnvironmentKind::Prop)
+        {
+            if (!game.DrawEnvironmentArt(r, world, assetPart))
+                r.Rect(q.x - 3, q.y - 4, 6, 4, Color(.3f, .35f, .25f));
+        }
+        else if (kind == EnvironmentKind::Wildlife)
+            game.DrawEnvironmentArt(r, world, 0, true);
         else if (kind == EnvironmentKind::House)
         {
-            game.House(r, q);
+            const NPCActor* resident = game.Citizen(owner);
+            const int part = resident && resident->social.role == SocialRole::Merchant ? -3 : -2;
+            if (!game.DrawEnvironmentArt(r, world, part))
+                game.House(r, q);
             if (std::hypot(game.DX(world, game.player_), game.DY(world, game.player_)) < 5)
                 r.Text(q.x - 30,
                        q.y - 102,
@@ -190,6 +236,18 @@ namespace ash
             const int kind = variant;
             const bool taken = game.collected_.count(chunkKey) != 0;
             const double time_ = game.time_;
+            if (game.DrawEnvironmentArt(r, world, -5, false, taken ? 0.f : 1.f))
+            {
+                if (!taken)
+                {
+                    Position lamp = world;
+                    lamp.x += .8;
+                    lamp.y -= .4;
+                    game.Normalize(lamp);
+                    game.DrawEnvironmentArt(r, lamp, 2106, false, 1);
+                }
+                return;
+            }
             if (kind == 0)
             {
                 r.Rect(q.x - 27, q.y - 57, 9, 51, Color(.30f, .34f, .32f));

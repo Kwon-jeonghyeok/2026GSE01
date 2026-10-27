@@ -223,7 +223,7 @@ namespace
 int main(int argc, char** argv)
 {
     glutInit(&argc, argv);
-    glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA);
+    glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA | GLUT_DEPTH);
     glutInitWindowSize(1280, 800);
     glutCreateWindow("2026GSE01");
     if (HWND window = WindowFromDC(wglGetCurrentDC()))

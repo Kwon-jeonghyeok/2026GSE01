@@ -365,6 +365,8 @@ namespace ash
             Die();
         else if (k == 'u')
             UpgradeWeapon();
+        else if (k == 'v' && !dialogOpen_ && !journal_ && jumpAnim_ <= 0)
+            jumpAnim_ = 1.6;
         else if (k == 't')
             autoFire_ = !autoFire_;
         else if (k == ' ')
@@ -393,6 +395,8 @@ namespace ash
         if (newGamePrompt_ || mapOpen_)
             return;
         diedThisFrame_ = false;
+        if (!dialogOpen_ && !journal_)
+            jumpAnim_ = std::max(0.0, jumpAnim_ - dt);
         time_ += dt;
         autosave_ += dt;
         interactAnim_ = std::max(0.0, interactAnim_ - dt);
@@ -434,6 +438,7 @@ namespace ash
         enemyAttackPending_ = false;
         projectiles_.clear();
         shotCooldown_ = 0;
+        jumpAnim_ = 0;
         for (auto& enemyHandle : farming_.enemies)
         {
             auto& enemy = *enemyHandle;

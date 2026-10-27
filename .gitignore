@@ -31,3 +31,9 @@
 /BaseProject_SE/Release/Monitor/
 /BaseProject_SE/x64/Debug/Monitor/
 /BaseProject_SE/x64/Release/Monitor/
+
+# Art copies deployed by MSBuild; source assets are tracked under /Art.
+/BaseProject_SE/Debug/Art/
+/BaseProject_SE/Release/Art/
+/BaseProject_SE/x64/Debug/Art/
+/BaseProject_SE/x64/Release/Art/

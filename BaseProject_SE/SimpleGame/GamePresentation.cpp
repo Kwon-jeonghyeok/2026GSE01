@@ -193,16 +193,17 @@ namespace ash
         }
         enemyHurtAnim_ = e.hurt;
         enemyFacingSide_ = e.facing;
-        if (e.boss)
+        if (!DrawMonsterArt(r, e, e.pos))
         {
-            r.Polygon({{p.x - 24, p.y - 14},
-                       {p.x - 28, p.y - 56},
-                       {p.x, p.y - 72},
-                       {p.x + 28, p.y - 56},
-                       {p.x + 24, p.y - 14}},
-                      Color(.24f, .12f, .18f));
+            if (e.boss)
+                r.Polygon({{p.x - 24, p.y - 14},
+                           {p.x - 28, p.y - 56},
+                           {p.x, p.y - 72},
+                           {p.x + 28, p.y - 56},
+                           {p.x + 24, p.y - 14}},
+                          Color(.24f, .12f, .18f));
+            Person(r, p, e.boss ? Color(.5f, .2f, .25f) : Color(.29f, .14f, .20f), false, true);
         }
-        Person(r, p, e.boss ? Color(.5f, .2f, .25f) : Color(.29f, .14f, .20f), false, true);
         float maxHP = e.boss ? 450.f : 24.f;
         r.Rect(p.x - 20, p.y - 57, 40, 3, Color(.15f, .12f, .13f));
         r.Rect(p.x - 20, p.y - 57, 40 * e.hp / maxHP, 3, Color(.8f, .3f, .3f));
