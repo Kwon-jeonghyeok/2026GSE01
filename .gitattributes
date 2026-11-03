@@ -1,0 +1,2 @@
+# Preserve the official GLFW source distribution bytes on Windows checkouts.
+ThirdParty/glfw-3.4/** -text linguist-vendored

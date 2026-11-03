@@ -52,7 +52,8 @@ public:
     void Resize(int width, int height);
     void Begin();
     void EndFrame();
-    void LogFrame(double drawMs, double swapMs);
+    void LogFrame(double drawMs, double swapMs, double eventMs, double updateMs,
+                  double waitMs, double loopMs);
     void LogSummary(const std::string& summary);
     void EndScene(); // Composite the world before drawing screen-space UI.
 
@@ -133,6 +134,7 @@ private:
     std::wstring dataDirectory_;
     std::ofstream events_, framesLog_;
     std::chrono::steady_clock::time_point logStart_;
+    std::chrono::steady_clock::time_point lastLogFlush_;
     std::uint64_t frameIndex_ = 0;
     std::uint64_t meshCreates_ = 0;
 

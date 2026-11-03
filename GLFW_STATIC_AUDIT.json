@@ -1,0 +1,30 @@
+{
+  "kind": "static inspection only; no compilation, tests, game execution or performance measurement",
+  "glfw_version": "3.4",
+  "configurations": [
+    "Debug|Win32",
+    "Debug|x64",
+    "Release|Win32",
+    "Release|x64"
+  ],
+  "upstream_windows_source_match": true,
+  "glfw_compiled_c_files": 21,
+  "project_reference_and_solution_mappings": "valid",
+  "game_glut_dependencies": "none",
+  "glew_dll_architecture_and_original_bytes": "valid",
+  "glew_binaries": [
+    {
+      "platform": "Win32",
+      "machine": "0x14c",
+      "sha256": "8c7805a05a321fab37a31822ea2d2a6997ddfd130cf0a09a54a428d6e6995700"
+    },
+    {
+      "platform": "x64",
+      "machine": "0x8664",
+      "sha256": "eabb3dfec3a95f0282f10f5ba4b633e681aa5aff19995cad069e6e954a9cea12"
+    }
+  ],
+  "render_calls_per_loop": 1,
+  "update_calls_per_loop": 1,
+  "runtime_performance": "not measured; see GLFW_MIGRATION.md"
+}

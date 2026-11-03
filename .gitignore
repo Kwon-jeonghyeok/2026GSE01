@@ -1,4 +1,5 @@
 # Visual Studio local state and generated build files
+/ThirdParty/.build/
 .vs/
 **/SimpleGame/x64/
 *.exe

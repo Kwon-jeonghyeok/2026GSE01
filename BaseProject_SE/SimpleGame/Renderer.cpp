@@ -2,7 +2,7 @@
 #include "Renderer.h"
 #include "FontRenderer.h"
 #include "ArtLibrary.h"
-#include "Dependencies/freeglut.h"
+#include <windows.h>
 #include <cmath>
 #include <iostream>
 #include <fstream>
@@ -182,7 +182,7 @@ Renderer::~Renderer()
 
 void Renderer::ReleaseTargets()
 {
-    // All resources must be released while the GLUT context is still alive.
+    // All resources must be released while the OpenGL context is still alive.
     if (artDepth_)
     {
         glDeleteRenderbuffers(1, &artDepth_);
@@ -629,6 +629,7 @@ void Renderer::EndFrame()
 void Renderer::InitializeDiagnostics()
 {
     logStart_ = std::chrono::steady_clock::now();
+    lastLogFlush_ = logStart_;
     wchar_t local[32768] = {};
     DWORD length = GetEnvironmentVariableW(L"LOCALAPPDATA", local, 32768);
     if (!length || length >= 32768)
@@ -651,7 +652,7 @@ void Renderer::InitializeDiagnostics()
     if (!events_ || !framesLog_)
         std::cerr << "[Renderer] Cannot open performance logs.\n";
     std::wcout << L"[Renderer] Analysis logs: " << session.str() << L".{log,csv}\n";
-    events_ << "schema=3 renderer=ordered-triangle-and-gltf-skin-v1\nvendor="
+    events_ << "schema=4 renderer=ordered-triangle-and-gltf-skin-v1\nvendor="
             << glGetString(GL_VENDOR) << "\ngpu=" << glGetString(GL_RENDERER)
             << "\ngl=" << glGetString(GL_VERSION)
             << "\nBuffer strategy: 4 immutable primitives + 2 reusable streams; no per-frame mesh "
@@ -659,7 +660,8 @@ void Renderer::InitializeDiagnostics()
     framesLog_ << "frame,elapsed_s,width,height,hdr,instancing,draw_calls,batch_calls,post_calls,"
                   "shape_requests,triangle_instances,upload_bytes,flush_text,flush_capacity,flush_"
                   "scene,flush_end,draw_cpu_ms,swap_cpu_ms,exposure,bloom,vignette,edge_blur,mesh_"
-                  "creates,text_draw_calls,art_draw_calls,art_triangles,flush_art\n";
+                  "creates,text_draw_calls,art_draw_calls,art_triangles,flush_art,event_cpu_ms,"
+                  "update_cpu_ms,frame_wait_ms,loop_wall_ms\n";
 }
 
 Renderer::Mesh Renderer::LoadPrimitive(const wchar_t* name, const std::vector<MeshVertex>& expected)
@@ -714,11 +716,12 @@ Renderer::Mesh Renderer::LoadPrimitive(const wchar_t* name, const std::vector<Me
     return CreateMesh(vertices);
 }
 
-void Renderer::LogFrame(double drawMs, double swapMs)
+void Renderer::LogFrame(double drawMs, double swapMs, double eventMs, double updateMs,
+                        double waitMs, double loopMs)
 {
     ++frameIndex_;
-    const double elapsed =
-        std::chrono::duration<double>(std::chrono::steady_clock::now() - logStart_).count();
+    const auto now = std::chrono::steady_clock::now();
+    const double elapsed = std::chrono::duration<double>(now - logStart_).count();
     framesLog_ << std::fixed << std::setprecision(4) << frameIndex_ << ',' << elapsed << ','
                << width_ << ',' << height_ << ',' << (ready_ && effects_.enabled) << ','
                << instancing_ << ',' << frameDrawCalls_ << ',' << counters_.batches << ','
@@ -728,9 +731,11 @@ void Renderer::LogFrame(double drawMs, double swapMs)
                << effects_.exposure << ',' << effects_.bloomStrength << ','
                << effects_.vignetteStrength << ',' << effects_.edgeBlurStrength << ','
                << meshCreates_ << ',' << counters_.textDraws << ',' << counters_.artDraws << ','
-               << counters_.artTriangles << ',' << counters_.artFlush << '\n';
-    if (frameIndex_ % 60 == 0)
+               << counters_.artTriangles << ',' << counters_.artFlush << ',' << eventMs << ','
+               << updateMs << ',' << waitMs << ',' << loopMs << '\n';
+    if (now - lastLogFlush_ >= std::chrono::seconds(1))
     {
+        lastLogFlush_ = now;
         framesLog_.flush();
         events_.flush();
         std::cout << "[Batch] shapes=" << counters_.shapes << " triangles=" << counters_.triangles
