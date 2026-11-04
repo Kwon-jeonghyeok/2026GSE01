@@ -1,4 +1,4 @@
-﻿#include "stdafx.h"
+#include "stdafx.h"
 #include "Game.h"
 #include "GameActors.h"
 #include <algorithm>
@@ -14,6 +14,8 @@ namespace ash
         s << farming_.seed << ' ' << farming_.level << ' ' << farming_.xp << ' ' << farming_.shards
           << ' ' << farming_.weapon << ' ' << farming_.harvested << ' ' << farming_.bossSpawned
           << ' ' << farming_.cleared << '\n';
+        for (int rank : farming_.upgrades) s << rank << ' ';
+        s << farming_.pendingUpgrades << ' ' << farming_.combatTime << '\n';
         auto pos = [&](const Position& p)
         {
             s << p.cx << ' ' << p.cy << ' ' << p.x << ' ' << p.y << ' ';
@@ -36,15 +38,23 @@ namespace ash
         }
     }
 
-    bool Game::LoadFarming(std::istream& s)
+    bool Game::LoadFarming(std::istream& s, int version)
     {
         FarmingProgress f;
         if (!(s >> f.seed >> f.level >> f.xp >> f.shards >> f.weapon >> f.harvested >>
               f.bossSpawned >> f.cleared) ||
-            f.level < 1 || f.level > 30 || f.xp < 0 || f.xp >= 40 + (f.level - 1) * 25 ||
-            f.shards < 0 || f.shards > 10000000 || f.weapon < 0 || f.weapon > 10 ||
+            f.level < 1 || f.level > 30 || f.xp < 0 || f.xp >= 70 + (f.level - 1) * 35 ||
+            f.shards < 0 || f.shards > 10000000 || f.weapon < 0 || f.weapon > 29 ||
             f.harvested < 0 || (f.cleared && !f.bossSpawned))
             return false;
+        if (version >= 4)
+        {
+            const int caps[] = {4,3,6,6,5,5,5};
+            for (int i=0;i<7;++i)
+                if (!(s >> f.upgrades[i]) || f.upgrades[i]<0 || f.upgrades[i]>caps[i]) return false;
+            if (!(s >> f.pendingUpgrades >> f.combatTime) || f.pendingUpgrades<0 || f.pendingUpgrades>29 || !std::isfinite(f.combatTime) || f.combatTime<0) return false;
+        }
+        else f.pendingUpgrades = f.level-1;
         auto pos = [&](Position& p)
         {
             return bool(s >> p.cx >> p.cy >> p.x >> p.y) && p.cx >= -1000000000000LL &&
@@ -59,7 +69,7 @@ namespace ash
         for (size_t i = 0; i < count; ++i)
         {
             EnemyActor e;
-            if (!pos(e.pos) || !(s >> e.hp >> e.boss) || e.hp < 0 || e.hp > (e.boss ? 450 : 24))
+            if (!pos(e.pos) || !(s >> e.hp >> e.boss) || e.hp < 0 || e.hp > 5000)
                 return false;
             e.aim = e.pos;
             if (e.boss)

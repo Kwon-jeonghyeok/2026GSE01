@@ -25,6 +25,13 @@ namespace ash
 
     void Game::UpdatePlayer(double dt)
     {
+        dashCooldown_ = std::max(0.0, dashCooldown_-dt);
+        dashTime_ = std::max(0.0, dashTime_-dt);
+        if (keys_['r'] && farming_.upgrades[1]>0 && dashCooldown_<=0 && (keys_['w'] || keys_['a'] || keys_['s'] || keys_['d']))
+        {
+            dashTime_ = .18;
+            dashCooldown_ = 5-farming_.upgrades[1]*.8;
+        }
         const Position before = player_;
         if (!dialogOpen_ && !journal_)
         {
@@ -38,14 +45,14 @@ namespace ash
                 vx /= len;
                 vy /= len;
                 Position p = player_;
-                p.x += vx * dt * SocietyConfig::PlayerSpeed;
+                p.x += vx * dt * SocietyConfig::PlayerSpeed * (1+farming_.upgrades[4]*.08) * (dashTime_>0 ? 2.5 : 1);
                 Normalize(p);
-                if (std::abs(p.cx) < 1000000000000LL && Tile(p) == 0)
+                if (std::abs(p.cx) < 1000000000000LL && Tile(p) == 0 && ClearShot(player_, p))
                     player_ = p;
                 p = player_;
-                p.y += vy * dt * SocietyConfig::PlayerSpeed;
+                p.y += vy * dt * SocietyConfig::PlayerSpeed * (1+farming_.upgrades[4]*.08) * (dashTime_>0 ? 2.5 : 1);
                 Normalize(p);
-                if (std::abs(p.cy) < 1000000000000LL && Tile(p) == 0)
+                if (std::abs(p.cy) < 1000000000000LL && Tile(p) == 0 && ClearShot(player_, p))
                     player_ = p;
                 Stream();
             }
@@ -66,7 +73,7 @@ namespace ash
 
     void ProjectileActor::Update(Game& game, double dt)
     {
-        if (game.diedThisFrame_)
+        if (game.diedThisFrame_ || game.farming_.pendingUpgrades > 0)
             return;
         auto& shot = *this;
         double travel = std::min(12 * dt, shot.remaining);
@@ -123,7 +130,8 @@ namespace ash
 
     void EnemyActor::Update(Game& game, double dt)
     {
-        if (game.diedThisFrame_)
+        if (game.farming_.pendingUpgrades > 0) return;
+        if (game.diedThisFrame_ || game.farming_.pendingUpgrades > 0)
             return;
         if (game.RestoreWalkablePosition(pos))
             hasNavigationTarget = false;
@@ -163,7 +171,7 @@ namespace ash
                                   : d < 1.4;
                 if (hit && game.hurtAnim_ <= 0)
                 {
-                    game.hp_ -= e.boss ? 28 : 9;
+                    game.hp_ -= (e.boss ? 28 : 9) + int(std::min(12.0, game.farming_.combatTime/90));
                     game.hurtAnim_ = .38;
                     game.interactAnim_ = 0;
                     if (game.hp_ <= 0)
@@ -284,10 +292,11 @@ namespace ash
 
     void LootActor::Update(Game& game, double dt)
     {
-        if (game.diedThisFrame_)
+        if (game.farming_.pendingUpgrades > 0) return;
+        if (game.diedThisFrame_ || game.farming_.pendingUpgrades > 0)
             return;
         auto& item = *this;
-        const double pickupRadius = 2.5 + std::min(2.5, (game.farming_.level - 1) * .12);
+        const double pickupRadius = 2.5;
         if (item.amount <= 0)
             return;
         double d = std::hypot(game.DX(item.pos, game.player_), game.DY(item.pos, game.player_));

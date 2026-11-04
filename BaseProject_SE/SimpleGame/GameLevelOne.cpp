@@ -15,7 +15,7 @@ namespace ash
         if (it == chunks_.end())
             return;
         int spawned = 0;
-        for (int i = 0; i < Side * Side && spawned < 6; ++i)
+        for (int i = 0; i < Side * Side && spawned < 9; ++i)
         {
             int cell = int((Hash(key.first, key.second) ^ farming_.seed) + i * 73) % 256;
             // Unsigned arithmetic above can narrow to a negative signed integer.
@@ -32,6 +32,7 @@ namespace ash
                 continue;
             EnemyActor e;
             e.worldId = (std::uint64_t(1) << 63) | society_.nextMonster++;
+            e.hp = 24 + int(std::min(120.0, farming_.combatTime/12));
             e.pos = p;
             e.aim = p;
             farming_.enemies.push_back(std::make_shared<EnemyActor>(e));
@@ -41,6 +42,15 @@ namespace ash
 
     void Game::UpdateFarming(double dt)
     {
+        farming_.combatTime += dt;
+        if ((spawnTimer_ += dt) >= 12)
+        {
+            spawnTimer_ = 0;
+            int living = 0;
+            for (const auto& enemy : farming_.enemies)
+                if (enemy->hp>0 && std::hypot(DX(enemy->pos,player_),DY(enemy->pos,player_))<32) ++living;
+            if (living<45) SpawnRegion({player_.cx,player_.cy});
+        }
         shotCooldown_ = std::max(0.0, shotCooldown_ - dt);
         levelFlash_ = std::max(0.0, levelFlash_ - dt);
         if (keys_[' '])
@@ -49,6 +59,7 @@ namespace ash
             FireProjectile();
         SyncScene();
         scene_.Update(*this, ActorPhase::ProjectileActor, dt);
+        if (farming_.pendingUpgrades>0) return;
         SyncScene();
         BuildFlowField();
         scene_.Update(*this, ActorPhase::Enemy, dt);
@@ -56,7 +67,7 @@ namespace ash
             return;
         scene_.Update(*this, ActorPhase::LootActor, dt);
         SyncScene();
-        if (!farming_.bossSpawned && farming_.level >= 5)
+        if (!farming_.bossSpawned && farming_.level >= 10 && farming_.combatTime >= 300)
         {
             EnemyActor boss;
             boss.worldId = (std::uint64_t(1) << 63) | society_.nextMonster++;

@@ -167,7 +167,7 @@ namespace ash
         else
         {
             message_ =
-                "그림자를 처치하고 전리품을 모으세요. 제단에서 [U]로 지팡이를 강화할 수 있습니다.";
+                "그림자를 처치하고 전리품을 모으세요. 제단에서 [U]로 1레벨을 올릴 수 있습니다.";
             if (resume)
                 Load();
         }
@@ -280,6 +280,11 @@ namespace ash
 
     void Game::KeyDown(unsigned char k)
     {
+        if (farming_.pendingUpgrades > 0)
+        {
+            if (upgradeIntro_ <= 0 && k >= '1' && k <= '3') SelectUpgrade(k-'1');
+            return;
+        }
         if (k >= 'A' && k <= 'Z')
             k += 32;
         if (newGamePrompt_)
@@ -392,8 +397,18 @@ namespace ash
 
     void Game::Update(double dt)
     {
-        if (newGamePrompt_ || mapOpen_)
+        if (farming_.pendingUpgrades > 0)
+        {
+            if (upgradeChoices_.empty()) BeginUpgrade();
+            if (upgradeIntro_ > 0) upgradeIntro_ = std::max(0.0, std::chrono::duration<double>(upgradeDeadline_-std::chrono::steady_clock::now()).count()-10);
+            else
+            {
+                upgradeTimer_ = std::max(0.0, std::chrono::duration<double>(upgradeDeadline_-std::chrono::steady_clock::now()).count());
+                if (upgradeTimer_ <= 0) SelectUpgrade(0);
+            }
             return;
+        }
+        if (newGamePrompt_ || mapOpen_) return;
         diedThisFrame_ = false;
         if (!dialogOpen_ && !journal_)
             jumpAnim_ = std::max(0.0, jumpAnim_ - dt);
@@ -552,7 +567,7 @@ namespace ash
         }
         std::wstring temp = savePath_ + L".tmp";
         std::ofstream s(temp.c_str(), std::ios::trunc);
-        s << "ASH_SAVE 3\n" << std::setprecision(17);
+        s << "ASH_SAVE 4\n" << std::setprecision(17);
         WritePos(s, player_);
         s << hp_ << ' ' << relics_ << ' ' << kills_ << ' ' << nextId_ << '\n';
         s << traits_.kindness << ' ' << traits_.courage << ' ' << traits_.curiosity << '\n';
@@ -611,7 +626,7 @@ namespace ash
             }
         }
         *this = Game(false);
-        message_ = "새로운 여정이 시작되었습니다. 5레벨에 도달하면 중앙의 파수꾼이 깨어납니다.";
+        message_ = "새로운 여정이 시작되었습니다. 10레벨과 전투 5분을 달성하면 파수꾼이 깨어납니다.";
         Save();
     }
 
@@ -635,7 +650,7 @@ namespace ash
         int hp = 0, relics = 0, kills = 0;
         std::uint64_t next = 0;
         bool ok = bool(s >> magic >> version) && magic == "ASH_SAVE" &&
-                  (version == 2 || version == 3) && ReadPos(s, p) &&
+                  (version == 2 || version == 3 || version == 4) && ReadPos(s, p) &&
                   bool(s >> hp >> relics >> kills >> next) && hp > 0 && hp <= 448 && relics >= 0 &&
                   kills >= 0 && next > 0 && next < 1000000 && ReadTraits(s, t);
         std::set<Key> sets[3];
@@ -666,10 +681,11 @@ namespace ash
             if (ok)
                 people.push_back(std::make_shared<NPCActor>(n));
         }
-        ok = ok && LoadFarming(s);
+        ok = ok && LoadFarming(s, version);
         SocietyState social;
-        if (version == 3)
+        if (version >= 3)
             ok = ok && LoadSociety(s, social, people);
+        if (version < 4) hp = std::min(hp, MaxHealth());
         ok = ok && hp <= MaxHealth();
         s >> std::ws;
         ok = ok && s.eof();
@@ -718,6 +734,7 @@ namespace ash
         scene_.Draw(*this, r, player_, false);
         r.EndScene();
         scene_.Draw(*this, r, player_, true);
+        DrawUpgrade(r);
     }
 
 } // namespace ash

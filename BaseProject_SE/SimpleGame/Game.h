@@ -25,7 +25,10 @@ namespace ash
         int level = 1;
         int xp = 0;
         int shards = 0;
-        int weapon = 0;
+        int weapon = 0; // Legacy altar purchase count.
+        std::array<int, 7> upgrades{};
+        int pendingUpgrades = 0;
+        double combatTime = 0;
         int harvested = 0;
         bool bossSpawned = false;
         bool cleared = false;
@@ -202,6 +205,14 @@ namespace ash
         std::vector<std::shared_ptr<ProjectileActor>> projectiles_;
         double shotCooldown_ = 0;
         double levelFlash_ = 0;
+        std::vector<int> upgradeChoices_;
+        double upgradeIntro_ = 0, upgradeTimer_ = 10;
+        std::chrono::steady_clock::time_point upgradeDeadline_;
+        double dashTime_ = 0, dashCooldown_ = 0, spawnTimer_ = 0;
+        unsigned shotSerial_ = 0;
+        void BeginUpgrade();
+        void SelectUpgrade(int index);
+        void DrawUpgrade(Renderer& r);
         double jumpAnim_ = 0;
         bool autoFire_ = true;
         bool newGamePrompt_ = false;
@@ -223,7 +234,7 @@ namespace ash
         int NextXP() const;
         double FireCooldown() const;
         void SaveFarming(std::ostream& stream) const;
-        bool LoadFarming(std::istream& stream);
+        bool LoadFarming(std::istream& stream, int version);
         static std::uint64_t Hash(Coord x, Coord y);
         static void Normalize(Position& p);
         static double DX(const Position& a, const Position& b);

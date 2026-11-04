@@ -229,7 +229,7 @@ namespace ash
         r.Text(36,
                135,
                "경험 " + std::to_string(farming_.xp) + " / " + std::to_string(NextXP()) +
-                   "   지팡이 +" + std::to_string(farming_.weapon),
+                   "   제단 축복 " + std::to_string(farming_.weapon),
                ui::Ink());
         r.Text(36,
                157,
@@ -273,7 +273,7 @@ namespace ash
         ui::Center(r, titleX, 44, "재와 잔광", ui::Gold(), true);
         const std::string objective =
             farming_.cleared     ? "파수꾼이 쓰러졌습니다. 당신의 여정은 계속됩니다."
-            : farming_.level < 5 ? "5레벨에 도달해 잠든 파수꾼을 깨우세요."
+            : !farming_.bossSpawned ? "10레벨 · 전투 5분 후 파수꾼 등장"
                                  : "파수꾼이 당신의 흔적을 쫓고 있습니다.";
         ui::Center(r, titleX, 73, r.FitText(objective, mapX - 350), ui::Muted());
 
@@ -283,7 +283,7 @@ namespace ash
         for (size_t i = 0; i < notices.size() && i < 2; ++i)
             r.Text(38, bottom + 25 + float(i) * 22, notices[i], ui::Gold());
         const char* keys[] = {
-            "WASD 이동", "SPACE 발사", "E 상호작용", "U 강화", "J 기록", "P 저장"};
+            "WASD 이동", "SPACE 발사", "E 상호작용", "U 레벨 축복 / R 대시", "J 기록", "P 저장"};
         const float keyWidth = (r.Width() - 88.f) / 6;
         for (int i = 0; i < 6; ++i)
             ui::Choice(r, 36 + i * (keyWidth + 3), bottom + 58, keyWidth, keys[i]);
