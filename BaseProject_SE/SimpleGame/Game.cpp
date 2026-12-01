@@ -22,6 +22,23 @@ namespace ash
     {
         const Color Ink(.79f, .81f, .75f), Gold(.88f, .69f, .36f), Muted(.46f, .55f, .54f);
 
+        struct Pond
+        {
+            double x = 0, y = 0;
+            double cosine = 1, sine = 0;
+            double length = 1, width = 1;
+            double bend = 0;
+            bool present = false;
+
+            bool Contains(double tileX, double tileY) const
+            {
+                const double dx = tileX - x, dy = tileY - y;
+                const double along = (dx * cosine + dy * sine) / length;
+                const double across = (-dx * sine + dy * cosine) / width - bend * along * along;
+                return along * along + across * across <= 1;
+            }
+        };
+
         std::string Number(std::uint64_t n)
         {
             return std::to_string(n);
@@ -206,6 +223,7 @@ namespace ash
     {
         const Coord cx = key.first, cy = key.second;
         const bool village = IsVillage(key);
+        const Coord seed = static_cast<Coord>(farming_.seed & 0x7FFFFFFF);
         bool houses[Side * Side]{};
         if (village)
             for (const auto& npc : npcs_)
@@ -217,20 +235,82 @@ namespace ash
                 if (house.cx == key.first && house.cy == key.second)
                     houses[int(house.y) * Side + int(house.x)] = true;
             }
+
+        // Each corner has the same pond in all four adjoining chunks.
+        std::array<Pond, 4> ponds{};
+        if (!village)
+        {
+            const auto pondSeed = Hash(seed, 2);
+            for (int cornerY = 0; cornerY < 2; ++cornerY)
+                for (int cornerX = 0; cornerX < 2; ++cornerX)
+                {
+                    const auto h = Hash(cx + cornerX, cy + cornerY) ^ pondSeed;
+                    if (h % 4 != 0)
+                        continue;
+
+                    Pond& pond = ponds[cornerY * 2 + cornerX];
+                    pond.present = true;
+                    pond.x = cornerX * Side + (int((h >> 2) % 17) - 8) * .125;
+                    pond.y = cornerY * Side + (int((h >> 8) % 17) - 8) * .125;
+                    constexpr double fullTurn = 6.283185307179586;
+                    const double angle = ((h >> 14) % 32) * (fullTurn / 32);
+                    pond.cosine = std::cos(angle);
+                    pond.sine = std::sin(angle);
+                    pond.length = 4.2 + ((h >> 19) % 9) * .2;
+                    pond.width = 2.8 + ((h >> 23) % 8) * .2;
+                    pond.bend = (int((h >> 26) % 9) - 4) * .06;
+                }
+        }
+
         Chunk ch;
         ch.tiles.resize(Side * Side);
         for (int y = 0; y < Side; ++y)
             for (int x = 0; x < Side; ++x)
             {
-                auto h = Hash(cx * Side + x, cy * Side + y) ^
-                         Hash(static_cast<Coord>(farming_.seed & 0x7FFFFFFF), x + y * Side);
+                const Coord worldX = cx * Side + x, worldY = cy * Side + y;
                 // Connected roads and a clear central settlement/landmark area.
                 const bool clear = x == 7 || x == 8 || y == 7 || y == 8 ||
                                    (x >= 5 && x <= 12 && y >= 4 && y <= 11) || village ||
-                                   InterVillageRoad(cx * Side + x, cy * Side + y);
-                ch.tiles[y * Side + x] = clear ? 0 : (h % 17 == 0 ? 2 : (h % 6 == 0 ? 1 : 0));
+                                   InterVillageRoad(worldX, worldY);
+                int& tile = ch.tiles[y * Side + x];
                 if (houses[y * Side + x])
-                    ch.tiles[y * Side + x] = 3;
+                    tile = 3;
+                else if (!clear)
+                {
+                    const Pond& pond = ponds[(y >= Side / 2) * 2 + (x >= Side / 2)];
+                    const auto h = Hash(worldX, worldY) ^ Hash(seed, x + y * Side);
+                    tile = pond.present && pond.Contains(x + .5, y + .5) ? 2 : (h % 6 == 0 ? 1 : 0);
+                }
+            }
+
+        // A protected road or village can clip a pond down to a lone water tile.
+        constexpr int dx[] = {1, -1, 0, 0};
+        constexpr int dy[] = {0, 0, 1, -1};
+        for (int y = 0; y < Side; ++y)
+            for (int x = 0; x < Side; ++x)
+            {
+                int& tile = ch.tiles[y * Side + x];
+                if (tile != 2)
+                    continue;
+
+                const Pond& pond = ponds[(y >= Side / 2) * 2 + (x >= Side / 2)];
+                bool connected = false;
+                for (int i = 0; i < 4 && !connected; ++i)
+                {
+                    const int nx = x + dx[i], ny = y + dy[i];
+                    if (nx >= 0 && nx < Side && ny >= 0 && ny < Side)
+                        connected = ch.tiles[ny * Side + nx] == 2;
+                    else if (pond.Contains(nx + .5, ny + .5))
+                    {
+                        // Across the seam, the tile is still in this pond's corner.
+                        const Key neighbor{cx + (nx == Side) - (nx < 0),
+                                           cy + (ny == Side) - (ny < 0)};
+                        connected = !IsVillage(neighbor) &&
+                                    !InterVillageRoad(cx * Side + nx, cy * Side + ny);
+                    }
+                }
+                if (!connected)
+                    tile = 0;
             }
         RepairConnectivity(ch);
         return ch;
