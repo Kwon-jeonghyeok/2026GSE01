@@ -200,7 +200,53 @@ namespace ash
         BehaviorSelector(
             [&]()
             {
-                if (a.role == SocialRole::Guard)
+                EnemyActor* enemy = nullptr;
+                double nearest = SocietyConfig::DangerRange;
+                for (const auto& candidate : farming_.enemies)
+                {
+                    if (candidate->hp <= 0)
+                        continue;
+                    const double range = distance(candidate->pos);
+                    if (range < nearest)
+                    {
+                        nearest = range;
+                        enemy = candidate.get();
+                    }
+                }
+                const Position* threat = nullptr;
+                if (enemy)
+                {
+                    const bool canDefend = a.role == SocialRole::Guard || nearest <= SocietyConfig::CombatRange;
+                    if (canDefend && !enemy->boss &&
+                        a.health > CitizenMaxHealth(a) / 3)
+                    {
+                        go(enemy->pos, SocialAction::Fight, enemy->worldId);
+                        if (distance(enemy->pos) <= SocietyConfig::CombatRange &&
+                            ClearShot(n.pos, enemy->pos) && a.cooldown <= 0)
+                        {
+                            a.cooldown = SocietyConfig::ActionSeconds;
+                            enemy->hp -= CitizenDamage(a);
+                            enemy->hurt = .25;
+                            SocialEventLog(
+                                "citizen_hit_monster id=" + std::to_string(enemy->worldId) +
+                                    " hp=" + std::to_string(enemy->hp + CitizenDamage(a)) +
+                                    "->" + std::to_string(std::max(0, enemy->hp)),
+                                n.id,
+                                0,
+                                n.pos);
+                            if (enemy->hp <= 0)
+                            {
+                                GainCitizenExperience(n, 18);
+                                Defeat(*enemy, false);
+                            }
+                            else
+                                DamageCitizen(n, enemy->worldId, 3, "monster_retaliation");
+                        }
+                        return BehaviorStatus::Running;
+                    }
+                    threat = &enemy->pos;
+                }
+                if (!threat && a.role == SocialRole::Guard)
                 {
                     if (relation(n, 0) <= -20 && distance(player_) < 8)
                     {
@@ -245,42 +291,8 @@ namespace ash
                         }
                     }
                 }
-                const Position* threat = nullptr;
-                for (auto& enemy : farming_.enemies)
-                    if (enemy->hp > 0 && distance(enemy->pos) < SocietyConfig::DangerRange)
-                    {
-                        if (a.role == SocialRole::Guard && !enemy->boss &&
-                            a.health > CitizenMaxHealth(a) / 3)
-                        {
-                            go(enemy->pos, SocialAction::Fight);
-                            if (distance(enemy->pos) <= SocietyConfig::CombatRange &&
-                                ClearShot(n.pos, enemy->pos) && a.cooldown <= 0)
-                            {
-                                a.cooldown = SocietyConfig::ActionSeconds;
-                                enemy->hp -= CitizenDamage(a);
-                                enemy->hurt = .25;
-                                SocialEventLog(
-                                    "guard_hit_monster id=" + std::to_string(enemy->worldId) +
-                                        " hp=" + std::to_string(enemy->hp + CitizenDamage(a)) +
-                                        "->" + std::to_string(std::max(0, enemy->hp)),
-                                    n.id,
-                                    0,
-                                    n.pos);
-                                if (enemy->hp <= 0)
-                                {
-                                    GainCitizenExperience(n, 18);
-                                    Defeat(*enemy, false);
-                                }
-                                else
-                                    DamageCitizen(n, enemy->worldId, 3, "monster_retaliation");
-                            }
-                            return BehaviorStatus::Running;
-                        }
-                        threat = &enemy->pos;
-                        break;
-                    }
                 for (const auto& other : npcs_)
-                    if (interactable(*other) && relation(n, other->id) < 0 &&
+                    if (!threat && interactable(*other) && relation(n, other->id) < 0 &&
                         distance(other->pos) < SocietyConfig::DangerRange &&
                         (other->social.role == SocialRole::Raider ||
                          other->social.role == SocialRole::Outlaw ||

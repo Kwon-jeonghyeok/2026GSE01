@@ -70,6 +70,8 @@ namespace ash
         explicit Game(bool resume = true);
         void Update(double dt);
         void Draw(Renderer& r);
+        bool SettingsOpen() const { return settingsOpen_; }
+        void ClickSettings(float x, float y, int width, int height, bool& quit);
         void KeyDown(unsigned char key);
         void KeyUp(unsigned char key);
         void ClearInput();
@@ -215,6 +217,8 @@ namespace ash
         void DrawUpgrade(Renderer& r);
         double jumpAnim_ = 0;
         bool autoFire_ = true;
+        bool settingsOpen_ = false;
+        void DrawSettings(Renderer& r);
         bool newGamePrompt_ = false;
         void NewGame();
         Chunk GenerateChunk(Key key) const;

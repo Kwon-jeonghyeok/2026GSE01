@@ -125,10 +125,11 @@ namespace ash
         out << "{\"schema_version\":1,\"type\":\"world_snapshot\",\"sequence\":\"" << sequence
             << "\",\"timestamp_ms\":" << timestamp << ",\"world_seed\":\"" << farming_.seed
             << "\",\"simulation_seconds\":" << Number(society_.time)
-            << ",\"paused\":" << (mapOpen_ || journal_ || dialogOpen_ || newGamePrompt_)
+            << ",\"paused\":" << (settingsOpen_ || mapOpen_ || journal_ || dialogOpen_ || newGamePrompt_)
             << ",\"pause_reason\":";
         String(out,
-               newGamePrompt_ ? "새 세계 확인"
+               settingsOpen_ ? "설정"
+               : newGamePrompt_ ? "새 세계 확인"
                : mapOpen_     ? "지도"
                : journal_     ? "기록"
                : dialogOpen_  ? "대화"

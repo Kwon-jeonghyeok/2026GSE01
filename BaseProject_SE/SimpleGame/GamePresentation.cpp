@@ -282,11 +282,20 @@ namespace ash
         const auto notices = r.WrapText(message_, float(r.Width() - 78));
         for (size_t i = 0; i < notices.size() && i < 2; ++i)
             r.Text(38, bottom + 25 + float(i) * 22, notices[i], ui::Gold());
-        const char* keys[] = {
-            "WASD 이동", "SPACE 발사", "E 상호작용", "U 레벨 축복 / R 대시", "J 기록", "P 저장"};
-        const float keyWidth = (r.Width() - 88.f) / 6;
-        for (int i = 0; i < 6; ++i)
-            ui::Choice(r, 36 + i * (keyWidth + 3), bottom + 58, keyWidth, keys[i]);
+        const int dashRank = farming_.upgrades[1];
+        const float remaining = float(dashCooldown_);
+        std::ostringstream dash;
+        dash << "대시  ";
+        if (!dashRank)
+            dash << "미습득";
+        else if (remaining > 0)
+            dash << std::fixed << std::setprecision(1) << remaining << "초";
+        else
+            dash << "준비 [R]";
+        r.Text(38, bottom + 80, dash.str(), ui::Gold());
+        if (dashRank)
+            ui::Bar(r, 185, bottom + 69, 150, 10, 1 - remaining / (5.f - dashRank * .8f), ui::Gold());
+        r.Text(r.Width() - 210.f, bottom + 80, "[Esc] 설정 · 능력치", ui::Muted());
         DrawSocietyHUD(r);
         if (dialogOpen_ && talking_ >= 0 && talking_ < static_cast<int>(npcs_.size()))
         {
@@ -353,5 +362,55 @@ namespace ash
             ui::Choice(r, x + 28, y + 158, 235, "Y 새로운 세계로", true);
             ui::Choice(r, x + 277, y + 158, 255, "N / ESC 여정 계속하기");
         }
+    }
+    namespace
+    {
+        constexpr float MenuWidth = 650, MenuHeight = 430;
+        constexpr float ExitX = 358, ExitY = 360, ButtonWidth = 240, ButtonHeight = 40;
+    }
+
+    void Game::ClickSettings(float x, float y, int width, int height, bool& quit)
+    {
+        if (!settingsOpen_)
+            return;
+        x -= (width - MenuWidth) * .5f;
+        y -= (height - MenuHeight) * .5f;
+        if (y < ExitY || y > ExitY + ButtonHeight)
+            return;
+        if (x >= ExitX && x <= ExitX + ButtonWidth)
+            quit = true;
+        else if (x >= 52 && x <= 52 + ButtonWidth)
+        {
+            settingsOpen_ = false;
+            ClearInput();
+        }
+    }
+
+    void Game::DrawSettings(Renderer& r)
+    {
+        const float x = (r.Width() - MenuWidth) * .5f;
+        const float y = (r.Height() - MenuHeight) * .5f;
+        r.Rect(0, 0, float(r.Width()), float(r.Height()), Color(0,0,0,.7f));
+        ui::Panel(r, x, y, MenuWidth, MenuHeight);
+        ui::Center(r, x + MenuWidth / 2, y + 40, "설정 · 일시정지", ui::Gold(), true);
+        const auto& ranks = farming_.upgrades;
+        std::ostringstream attack, movement;
+        attack << "공격력 " << ProjectileDamage() << "   발사체 " << 1 + ranks[0]
+               << "발   발사 간격 " << std::fixed << std::setprecision(2) << FireCooldown() << "초";
+        movement << "이동 속도 " << std::fixed << std::setprecision(2)
+                 << SocietyConfig::PlayerSpeed * (1 + ranks[4] * .08) << "   치명타 확률 "
+                 << 5 + ranks[5] * 5 << "%   치명타 피해 " << 150 + ranks[6] * 20 << "%";
+        r.Text(x+40,y+83,attack.str(),ui::Ink());
+        r.Text(x+40,y+113,movement.str(),ui::Ink());
+        r.Text(x+40,y+153,"조작법",ui::Gold(),true);
+        const char* lines[] = {"WASD  이동     R  대시     V  점프", "Space  직접 발사     T  자동 공격 전환",
+                               "E  대화·상호작용     U  제단 축복", "M  지도     J  기록     P  저장     N  새 게임",
+                               "1~3  강화 선택     Esc  닫기"};
+        for (int i = 0; i < 5; ++i)
+            r.Text(x+40,y+185+i*30,lines[i],ui::Muted());
+        ui::Panel(r,x+52,y+ExitY,ButtonWidth,ButtonHeight);
+        ui::Center(r,x+52+ButtonWidth/2,y+ExitY+26,"계속하기",ui::Ink());
+        ui::Panel(r,x+ExitX,y+ExitY,ButtonWidth,ButtonHeight);
+        ui::Center(r,x+ExitX+ButtonWidth/2,y+ExitY+26,"저장 후 종료",ui::Gold());
     }
 } // namespace ash

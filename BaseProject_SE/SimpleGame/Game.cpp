@@ -367,6 +367,15 @@ namespace ash
         }
         if (k >= 'A' && k <= 'Z')
             k += 32;
+        if (settingsOpen_ || (k == 27 && !newGamePrompt_ && !mapOpen_ && !journal_ && !dialogOpen_))
+        {
+            if (k == 27)
+            {
+                settingsOpen_ = !settingsOpen_;
+                ClearInput();
+            }
+            return;
+        }
         if (newGamePrompt_)
         {
             if (k == 'y')
@@ -488,7 +497,7 @@ namespace ash
             }
             return;
         }
-        if (newGamePrompt_ || mapOpen_) return;
+        if (settingsOpen_ || newGamePrompt_ || mapOpen_) return;
         diedThisFrame_ = false;
         if (!dialogOpen_ && !journal_)
             jumpAnim_ = std::max(0.0, jumpAnim_ - dt);
@@ -815,6 +824,8 @@ namespace ash
         r.EndScene();
         scene_.Draw(*this, r, player_, true);
         DrawUpgrade(r);
+        if (settingsOpen_)
+            DrawSettings(r);
     }
 
 } // namespace ash

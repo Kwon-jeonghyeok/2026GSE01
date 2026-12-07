@@ -173,6 +173,23 @@ namespace
             game->KeyDown(k);
     }
 
+    void MouseButton(GLFWwindow* handle, int button, int action, int)
+    {
+        if (!game || !game->SettingsOpen() || button != GLFW_MOUSE_BUTTON_LEFT || action != GLFW_PRESS)
+            return;
+        int width, height;
+        double x, y;
+        glfwGetWindowSize(handle, &width, &height);
+        glfwGetCursorPos(handle, &x, &y);
+        if (width <= 0 || height <= 0)
+            return;
+        bool quit = false;
+        game->ClickSettings(float(x * framebufferWidth / width), float(y * framebufferHeight / height),
+                            framebufferWidth, framebufferHeight, quit);
+        if (quit)
+            glfwSetWindowShouldClose(handle, GLFW_TRUE);
+    }
+
     void Special(int key)
     {
         if (!renderer)
@@ -424,6 +441,7 @@ int main(int argc, char** argv)
     PublishMonitoring();
     glfwSetFramebufferSizeCallback(window, Resize);
     glfwSetKeyCallback(window, Key);
+    glfwSetMouseButtonCallback(window, MouseButton);
     glfwSetWindowFocusCallback(window, Focus);
     glfwSetCursorEnterCallback(window, CursorEnter);
     glfwSetWindowIconifyCallback(window, Iconify);
