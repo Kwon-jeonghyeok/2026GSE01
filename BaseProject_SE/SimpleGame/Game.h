@@ -247,6 +247,7 @@ namespace ash
         Position Enemy() const;
         int Tile(const Position& p) const;
         void Stream();
+        int NearbyInteractionNpc() const;
         void Interact();
 
         void FaceToward(const Position& target);

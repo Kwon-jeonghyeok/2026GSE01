@@ -251,6 +251,19 @@ namespace ash
 
     void Game::DrawHUD(Renderer& r)
     {
+        if (!settingsOpen_ && !dialogOpen_ && !journal_ && !mapOpen_ && !newGamePrompt_ &&
+            farming_.pendingUpgrades == 0 && hurtAnim_ <= 0 && interactAnim_ <= 0)
+        {
+            const int target = NearbyInteractionNpc();
+            if (target >= 0)
+            {
+                const Point anchor = Project(npcs_[target]->pos, r);
+                const std::string prompt = "[E]를 눌러 상호작용";
+                const float width = r.TextWidth(prompt) + 24;
+                ui::Panel(r, anchor.x - width * .5f, anchor.y - 123, width, 27);
+                ui::Center(r, anchor.x, anchor.y - 103, prompt, ui::Gold());
+            }
+        }
         DrawFarmingHUD(r);
         const float mapX = float(r.Width() - 206);
         ui::Panel(r, mapX, 20, 186, 216);

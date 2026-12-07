@@ -556,6 +556,24 @@ namespace ash
         Save();
     }
 
+    int Game::NearbyInteractionNpc() const
+    {
+        double best = 2.3;
+        int target = -1;
+        for (size_t i = 0; i < npcs_.size(); ++i)
+        {
+            if (npcs_[i]->social.health <= 0)
+                continue;
+            double d = std::hypot(DX(npcs_[i]->pos, player_), DY(npcs_[i]->pos, player_));
+            if (d < best && ClearShot(player_, npcs_[i]->pos))
+            {
+                best = d;
+                target = static_cast<int>(i);
+            }
+        }
+        return target;
+    }
+
     void Game::Interact()
     {
         if (dialogOpen_)
@@ -565,19 +583,7 @@ namespace ash
         }
         if (journal_ || hurtAnim_ > 0 || interactAnim_ > 0)
             return;
-        double best = 2.3;
-        talking_ = -1;
-        for (size_t i = 0; i < npcs_.size(); ++i)
-        {
-            if (npcs_[i]->social.health <= 0)
-                continue;
-            double d = std::hypot(DX(npcs_[i]->pos, player_), DY(npcs_[i]->pos, player_));
-            if (d < best && ClearShot(player_, npcs_[i]->pos))
-            {
-                best = d;
-                talking_ = static_cast<int>(i);
-            }
-        }
+        talking_ = NearbyInteractionNpc();
         if (talking_ >= 0)
         {
             dialogOpen_ = true;
